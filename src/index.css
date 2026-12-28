@@ -10,6 +10,11 @@
   --color-ink-muted: #5c6570;
   --color-gold: #8a6508;          /* dark enough for small text on parchment (AA) */
   --color-gold-light: #d4a843;
+  /* Media accents for small text; each has a light twin for the dark theme. */
+  --color-song: #1a7a3a;
+  --color-book: #553b08;
+  --color-movie: #007a1e;
+  --color-tv: #01678a;
   --color-navy: #1a2744;
   --color-navy-light: #2a3d66;
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
@@ -324,6 +329,10 @@ html[data-theme='dark'] {
   --color-parchment-dark: #2a3544; /* borders / dividers */
   --color-ink: #d8d4cc;            /* body text */
   --color-ink-muted: #9aa3ae;      /* secondary text */
+  --color-song: #6fd596;
+  --color-book: #d9b56a;
+  --color-movie: #6fd596;
+  --color-tv: #6ccbee;
   --surface: #1e2836;              /* card / input surfaces (was white) */
 }
 

@@ -21,18 +21,18 @@ const TYPE_STYLES: Record<MediaType, { bg: string; label: string; icon: string }
   },
   movie: {
     bg: 'from-indigo-900/[0.06] to-white',
-    label: 'text-indigo-900',
-    icon: 'bg-indigo-900/10 text-indigo-900',
+    label: 'text-navy',
+    icon: 'bg-indigo-900/10 text-navy',
   },
   tv: {
     bg: 'from-sky-800/[0.06] to-white',
-    label: 'text-sky-900',
-    icon: 'bg-sky-800/10 text-sky-800',
+    label: 'text-tv',
+    icon: 'bg-sky-800/10 text-tv',
   },
   song: {
     bg: 'from-[#1DB954]/[0.06] to-white',
-    label: 'text-[#1a7a3a]',
-    icon: 'bg-[#1DB954]/15 text-[#1DB954]',
+    label: 'text-song',
+    icon: 'bg-[#1DB954]/15 text-song',
   },
 }
 

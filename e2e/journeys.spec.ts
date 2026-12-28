@@ -68,11 +68,15 @@ test.describe('reader journeys', () => {
   })
 
   for (const colorScheme of ['light', 'dark'] as const) {
-    for (const path of ['/', '/?q=love', '/?mode=stories', '/?mode=stories&story=shawshank', '/?mode=lyrics', '/?mode=quote']) {
+    for (const path of ['/', '/?q=love', '/?mode=stories', '/?mode=stories&story=shawshank', '/?mode=lyrics', '/?mode=lyrics&artist=A&track=B', '/?mode=quote', `${quoteUrl('Hope and mercy are good things.')}&quoteTitle=Letter`]) {
       test(`meets WCAG AA in ${colorScheme}: ${path}`, async ({ page }) => {
         await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' })
         await page.goto(path)
+        // Views load on demand; checking too early would pass on an empty page.
+        await expect(page.locator('main h2').first()).toBeVisible()
+        await page.waitForLoadState('networkidle')
         await expect(page.locator('[aria-busy="true"]')).toHaveCount(0)
+        if (path === '/?mode=stories') await page.getByRole('tab', { name: /Movies/ }).click()
         const { violations } = await new AxeBuilder({ page })
           .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
           .analyze()

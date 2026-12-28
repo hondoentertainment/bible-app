@@ -20,7 +20,10 @@ export async function mockBibleApi(page: Page) {
     if (url.pathname.endsWith('/search') && url.pathname.includes('/bibles/')) {
       return route.fulfill({ json: { data: { verses: [] } } })
     }
-    if (url.pathname.endsWith('/status')) return route.fulfill({ json: { configured: false } })
+    if (url.pathname.endsWith('/status')) return route.fulfill({ json: { configured: true } })
+    if (url.pathname === '/api/lyrics') {
+      return route.fulfill({ json: { plainLyrics: 'I hold on to hope\nYour mercy finds me here' } })
+    }
     return route.fulfill({ status: 404, json: { error: 'not mocked' } })
   })
 }

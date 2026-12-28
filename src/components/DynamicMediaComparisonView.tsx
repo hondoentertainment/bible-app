@@ -63,10 +63,10 @@ export function DynamicMediaComparisonView({
   const typeLabel = result.type === 'book' ? 'Book' : result.type === 'tv' ? 'TV' : 'Movie'
   const accentClass =
     result.type === 'book'
-      ? 'border-[#553b08]/40 bg-[#553b08]/10 text-[#553b08]'
+      ? 'border-[#553b08]/40 bg-[#553b08]/10 text-book'
       : result.type === 'tv'
-        ? 'border-[#01b4e4]/40 bg-[#01b4e4]/10 text-[#017a9c]'
-        : 'border-[#00c030]/40 bg-[#00c030]/10 text-[#007a1e]'
+        ? 'border-[#01b4e4]/40 bg-[#01b4e4]/10 text-tv'
+        : 'border-[#00c030]/40 bg-[#00c030]/10 text-movie'
 
   const backNoun = result.type === 'book' ? 'book' : result.type === 'tv' ? 'show' : 'film'
   const emptySynopsis =

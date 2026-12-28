@@ -26,12 +26,12 @@ export function LyricParallelCard({ parallel, index, track }: LyricParallelCardP
       <div className="grid gap-0 lg:grid-cols-2">
         <div className="border-b border-parchment-dark bg-gradient-to-br from-[#1DB954]/[0.06] to-white p-6 lg:border-r lg:border-b-0">
           <div className="mb-3 flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#1DB954]/15 text-[#1DB954]">
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#1DB954]/15 text-song">
               <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
               </svg>
             </span>
-            <p className="text-xs font-semibold tracking-wide text-[#1a7a3a] uppercase">The song says</p>
+            <p className="text-xs font-semibold tracking-wide text-song uppercase">The song says</p>
           </div>
           <blockquote className="verse-pullquote font-display text-xl leading-relaxed text-navy italic sm:text-2xl">
             {parallel.lyricLine}
