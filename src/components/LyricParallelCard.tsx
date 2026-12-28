@@ -2,6 +2,7 @@ import type { LyricScriptureParallel } from '../types/lyrics'
 import type { SpotifyTrackResult } from '../types/lyrics'
 import { VerseActions } from './VerseActions'
 import { PassageExpander } from './PassageExpander'
+import { formatPassageId } from '../utils/formatPassage'
 
 interface LyricParallelCardProps {
   parallel: LyricScriptureParallel
@@ -69,7 +70,7 @@ export function LyricParallelCard({ parallel, index, track }: LyricParallelCardP
             </div>
           ) : (
             <div className="rounded-xl border border-dashed border-parchment-dark bg-white/50 p-4 text-sm text-ink-muted">
-              {parallel.verseIds.join(' · ')}
+              {parallel.verseIds.map(formatPassageId).join(' · ')}
             </div>
           )}
         </div>

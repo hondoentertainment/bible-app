@@ -1,20 +1,22 @@
 import { TOPICS } from '../data/topics'
+import { normalizePassageId } from '../services/bibleApi'
+import { getChapterPassageId } from './passageContext'
 
-/** Find up to 3 related verse ids from topic mappings that share themes with this verse. */
+/** Up to `limit` passages listed under the same topics as this verse (or its chapter). */
 export function getCrossReferences(verseId: string, limit = 3): string[] {
-  const relatedTopics = TOPICS.filter((t) => t.verseIds.some((id) => id === verseId || id.startsWith(verseId.split('.').slice(0, 2).join('.'))))
-  if (relatedTopics.length === 0) {
-    relatedTopics.push(...TOPICS.filter((t) => t.verseIds.includes(verseId)))
-  }
+  const id = normalizePassageId(verseId)
+  const chapter = getChapterPassageId(id)
 
-  const refs: string[] = []
-  for (const topic of relatedTopics) {
-    for (const id of topic.verseIds) {
-      if (id !== verseId && !refs.includes(id)) {
-        refs.push(id)
-        if (refs.length >= limit) return refs
-      }
-    }
-  }
-  return refs
+  const exact = TOPICS.filter((t) => t.verseIds.some((v) => normalizePassageId(v) === id))
+  const related =
+    exact.length > 0
+      ? exact
+      : TOPICS.filter((t) =>
+          t.verseIds.some((v) => getChapterPassageId(normalizePassageId(v)) === chapter),
+        )
+
+  const refs = related
+    .flatMap((t) => t.verseIds)
+    .filter((v) => normalizePassageId(v) !== id)
+  return [...new Set(refs)].slice(0, limit)
 }

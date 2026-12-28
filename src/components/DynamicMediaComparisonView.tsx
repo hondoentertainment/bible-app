@@ -180,7 +180,7 @@ export function DynamicMediaComparisonView({
       ) : !result.descriptionUnavailable ? (
         <div className="rounded-2xl border border-dashed border-parchment-dark bg-white/60 p-10 text-center">
           <p className="text-ink-muted">No strong thematic parallels found.</p>
-          <p className="mt-2 text-sm text-ink-muted/80">
+          <p className="mt-2 text-sm text-ink-muted">
             Try a title with clearer spiritual or moral themes, or browse curated stories below.
           </p>
         </div>

@@ -267,7 +267,7 @@ export function LyricComparisonView({
             </svg>
           </div>
           <p className="text-ink-muted">No strong thematic parallels found in these lyrics.</p>
-          <p className="mt-2 text-sm text-ink-muted/80">
+          <p className="mt-2 text-sm text-ink-muted">
             Try a song with clearer spiritual or emotional themes, or browse by subject instead.
           </p>
           {onExploreTheme && matchedTopics[0] && (

@@ -21,6 +21,8 @@ export interface SearchResult {
   query: string
   source: 'topics' | 'api' | 'both'
   apiUnavailable?: boolean
+  /** References to show when their text could not be loaded. */
+  unavailableIds?: string[]
 }
 
 export interface BibleSearchResponse {

@@ -8,7 +8,7 @@
   --color-parchment-dark: #ebe3d4;
   --color-ink: #1c2430;
   --color-ink-muted: #5c6570;
-  --color-gold: #b8860b;
+  --color-gold: #8a6508;          /* dark enough for small text on parchment (AA) */
   --color-gold-light: #d4a843;
   --color-navy: #1a2744;
   --color-navy-light: #2a3d66;
@@ -319,6 +319,7 @@ html[data-font-scale='1.2'] { font-size: 19.2px; }
    border utilities are covered without extra rules. */
 html[data-theme='dark'] {
   color-scheme: dark;
+  --color-gold: #d4a843;           /* bright enough for text and outlines on dark */
   --color-parchment: #252f3d;      /* soft raised surfaces */
   --color-parchment-dark: #2a3544; /* borders / dividers */
   --color-ink: #d8d4cc;            /* body text */
@@ -342,10 +343,9 @@ html[data-theme='dark'] .text-navy {
   color: #e8e4dc;
 }
 
-/* Brighten gold *text* for WCAG AA contrast on dark surfaces (~4.4→6.6:1).
-   `bg-gold` chips keep the deeper tone so white-on-gold stays legible. */
-html[data-theme='dark'] .text-gold {
-  color: #d4a843;
+/* `bg-gold` chips keep the deeper tone so white-on-gold stays legible. */
+html[data-theme='dark'] .bg-gold {
+  background-color: #8a6508;
 }
 
 /* White is a literal color, so it cannot flip via a variable. */

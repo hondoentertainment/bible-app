@@ -2,11 +2,13 @@ import { NIV_BIBLE_ID, searchTopics, type Topic } from '../data/topics'
 import { ESV_BIBLE_ID } from '../data/translations'
 import { getReadingSettings } from '../hooks/useReadingSettings'
 import type { BibleSearchResponse, SearchResult, TopicMatch, Verse } from '../types'
-import { getChapterPassageId } from '../utils/passageContext'
+import { getChapterPassageId, stripVerseNumbers } from '../utils/passageContext'
+import { formatPassageId } from '../utils/formatPassage'
 import { looksLikePassageReference, parsePassageReference } from '../utils/passageLookup'
 
 const API_BASE = '/api/bible'
 const verseCache = new Map<string, Verse>()
+const pendingPassages = new Map<string, Promise<Verse>>()
 
 function cacheKey(bibleId: string, passageId: string) {
   return `${bibleId}:${passageId}`
@@ -15,8 +17,13 @@ function cacheKey(bibleId: string, passageId: string) {
 function stripHtml(html: string): string {
   return html
     .replace(/<[^>]*>/g, '')
+    .replace(/¶/g, '')
     .replace(/\s+/g, ' ')
     .trim()
+}
+
+function isChapterId(normalizedId: string): boolean {
+  return normalizedId.split('.').length === 2
 }
 
 function uniqueIds(ids: string[]): string[] {
@@ -71,9 +78,12 @@ async function bibleFetch<T>(path: string): Promise<T> {
     throw new Error('API_UNAVAILABLE')
   }
 
+  if (response.status === 404 || response.status === 400) {
+    throw new Error('PASSAGE_NOT_FOUND')
+  }
+
   if (!response.ok) {
-    const message = await response.text()
-    throw new Error(message || `Bible API error (${response.status})`)
+    throw new Error(`BIBLE_API_ERROR_${response.status}`)
   }
 
   return response.json() as Promise<T>
@@ -85,16 +95,29 @@ async function fetchPassageFromBible(bibleId: string, passageId: string): Promis
   const cached = verseCache.get(key)
   if (cached) return cached
 
+  // Several cards can ask for the same passage at once; share one request.
+  const pending = pendingPassages.get(key)
+  if (pending) return pending
+
+  const request = loadPassage(bibleId, normalizedId, key).finally(() => pendingPassages.delete(key))
+  pendingPassages.set(key, request)
+  return request
+}
+
+async function loadPassage(bibleId: string, normalizedId: string, key: string): Promise<Verse> {
   const data = await bibleFetch<{
     data?: { id?: string; reference?: string; content?: string; text?: string }
   }>(
     `/bibles/${bibleId}/passages/${encodeURIComponent(normalizedId)}?content-type=text&include-notes=false&include-titles=false&include-chapter-numbers=false&include-verse-numbers=true`,
   )
 
+  const text = stripHtml(data.data?.content ?? data.data?.text ?? '')
   const verse: Verse = {
     id: data.data?.id ?? normalizedId,
-    reference: data.data?.reference ?? normalizedId,
-    text: stripHtml(data.data?.content ?? data.data?.text ?? ''),
+    reference: data.data?.reference ?? formatPassageId(normalizedId),
+    // Chapters keep their "[16]" markers so readers can find a verse; short
+    // passages read, copy and speak better without them.
+    text: isChapterId(normalizedId) ? text : stripVerseNumbers(text),
   }
 
   verseCache.set(key, verse)
@@ -120,11 +143,27 @@ export async function fetchPassage(passageId: string): Promise<Verse> {
   return attachEsvIfEnabled(niv, passageId)
 }
 
+/**
+ * Loads passages keyed by the id that was asked for. API.Bible answers with its
+ * own canonical id ("1CO.13.4-7" comes back as "1CO.13.4-1CO.13.7"), so looking
+ * results up by the returned id silently loses every range.
+ *
+ * Throws API_UNAVAILABLE when nothing at all could be loaded.
+ */
+export async function fetchPassageMap(passageIds: string[]): Promise<Map<string, Verse>> {
+  const ids = uniqueIds(passageIds)
+  const results = await Promise.allSettled(ids.map((id) => fetchPassage(id)))
+  const verses = new Map<string, Verse>()
+  results.forEach((result, i) => {
+    if (result.status === 'fulfilled') verses.set(ids[i], result.value)
+  })
+
+  if (ids.length > 0 && verses.size === 0) throw new Error('API_UNAVAILABLE')
+  return verses
+}
+
 export async function fetchPassages(passageIds: string[]): Promise<Verse[]> {
-  const results = await Promise.allSettled(passageIds.map((id) => fetchPassage(id)))
-  return results
-    .filter((result): result is PromiseFulfilledResult<Verse> => result.status === 'fulfilled')
-    .map((result) => result.value)
+  return [...(await fetchPassageMap(passageIds)).values()]
 }
 
 export async function searchBibleText(query: string, limit = 20): Promise<Verse[]> {
@@ -135,7 +174,7 @@ export async function searchBibleText(query: string, limit = 20): Promise<Verse[
   const verses = (data.data?.verses ?? []).map((verse) => ({
     id: verse.id,
     reference: verse.reference ?? verse.id,
-    text: stripHtml(verse.content ?? verse.text ?? ''),
+    text: stripVerseNumbers(stripHtml(verse.content ?? verse.text ?? '')),
     source: 'api' as const,
   }))
 
@@ -167,10 +206,17 @@ export async function searchByReference(reference: string): Promise<SearchResult
       source: 'api',
     }
   } catch (err) {
-    if (err instanceof Error && err.message === 'API_UNAVAILABLE') {
-      return { verses: [], matchedTopics: [], query: reference, source: 'topics', apiUnavailable: true }
+    if (err instanceof Error && err.message === 'PASSAGE_NOT_FOUND') {
+      throw new Error(`We couldn’t find ${reference.trim()}. Check the chapter and verse numbers.`)
     }
-    throw err
+    return {
+      verses: [],
+      matchedTopics: [],
+      query: reference,
+      source: 'topics',
+      apiUnavailable: true,
+      unavailableIds: [passageId],
+    }
   }
 }
 
@@ -189,37 +235,25 @@ export async function searchBySubject(query: string): Promise<SearchResult> {
 
   let apiVerses: Verse[] = []
   let topicVerses: Verse[] = []
-  let apiUnavailable = false
 
-  try {
-    const [topicResults, apiResults] = await Promise.allSettled([
-      fetchPassages(topicVerseIds.slice(0, 24)),
-      searchBibleText(trimmed, 15),
-    ])
+  const [topicResults, apiResults] = await Promise.allSettled([
+    fetchPassages(topicVerseIds.slice(0, 24)),
+    searchBibleText(trimmed, 15),
+  ])
 
-    if (topicResults.status === 'fulfilled') {
-      topicVerses = topicResults.value.map((v) => ({ ...v, source: 'topics' as const }))
-    }
-    if (apiResults.status === 'fulfilled') apiVerses = apiResults.value
-
-    const apiFailed =
-      (topicResults.status === 'rejected' &&
-        topicResults.reason instanceof Error &&
-        topicResults.reason.message === 'API_UNAVAILABLE') ||
-      (apiResults.status === 'rejected' &&
-        apiResults.reason instanceof Error &&
-        apiResults.reason.message === 'API_UNAVAILABLE')
-
-    if (apiFailed && topicVerses.length === 0 && apiVerses.length === 0) {
-      apiUnavailable = true
-    }
-  } catch (err) {
-    if (err instanceof Error && err.message === 'API_UNAVAILABLE') {
-      apiUnavailable = true
-    } else {
-      throw err
-    }
+  if (topicResults.status === 'fulfilled') {
+    topicVerses = topicResults.value.map((v) => ({ ...v, source: 'topics' as const }))
   }
+  if (apiResults.status === 'fulfilled') apiVerses = apiResults.value
+
+  // An empty answer is only "no results" if the service actually answered.
+  const searchFailed =
+    apiResults.status === 'rejected' &&
+    !(apiResults.reason instanceof Error && apiResults.reason.message === 'PASSAGE_NOT_FOUND')
+  const apiUnavailable =
+    topicVerses.length === 0 &&
+    apiVerses.length === 0 &&
+    (topicResults.status === 'rejected' || searchFailed)
 
   const seen = new Set<string>()
   const verses: Verse[] = []

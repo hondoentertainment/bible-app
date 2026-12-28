@@ -2,13 +2,14 @@ import { getThemeTrail, type ThemeTrailItem } from '../utils/themeTrails'
 
 interface ThemeTrailProps {
   theme: string
+  currentStoryId?: string
   onExploreSubject: (topicName: string) => void
   onOpenStory: (storyId: string) => void
   onOpenSong: (artist: string, track: string) => void
 }
 
-export function ThemeTrail({ theme, onExploreSubject, onOpenStory, onOpenSong }: ThemeTrailProps) {
-  const items = getThemeTrail(theme)
+export function ThemeTrail({ theme, currentStoryId, onExploreSubject, onOpenStory, onOpenSong }: ThemeTrailProps) {
+  const items = getThemeTrail(theme, currentStoryId)
   if (items.length === 0) return null
 
   return (

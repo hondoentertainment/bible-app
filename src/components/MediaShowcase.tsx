@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   MEDIA_TYPE_LABELS,
   STORIES_COMPARE_STEPS,
@@ -57,13 +57,17 @@ export function MediaShowcase({
   onOpenStory,
   onOpenSong,
 }: MediaShowcaseProps) {
-  const initialComparison = initialStoryId ? getMediaComparison(initialStoryId) ?? null : null
+  // The open story lives in the URL, so theme trails and Back can change it from outside.
+  const selected = initialStoryId ? (getMediaComparison(initialStoryId) ?? null) : null
   const [section, setSection] = useState<StorySection>(() =>
-    initialComparison ? sectionFromStoryType(initialComparison.type) : 'book',
+    selected ? sectionFromStoryType(selected.type) : 'book',
   )
   const [search, setSearch] = useState('')
-  const [selected, setSelected] = useState<MediaComparison | null>(() => initialComparison)
   const [recentIds, setRecentIds] = useState<string[]>(() => getRecentStories())
+
+  useEffect(() => {
+    if (selected) setSection(sectionFromStoryType(selected.type))
+  }, [selected])
 
   const items = useMemo(() => {
     const base = getComparisonsByType(section)
@@ -87,7 +91,6 @@ export function MediaShowcase({
   const activeSection = STORY_SECTIONS.find((s) => s.id === section)!
 
   function handleSelect(comparison: MediaComparison) {
-    setSelected(comparison)
     setSection(sectionFromStoryType(comparison.type))
     setRecentIds(addRecentStory(comparison.id))
     onSelect?.(comparison)
@@ -95,7 +98,6 @@ export function MediaShowcase({
   }
 
   function handleBack() {
-    setSelected(null)
     onStoryUrlChange?.(null)
   }
 

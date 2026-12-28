@@ -84,7 +84,7 @@ export function AddToCollectionMenu({ verse, compact = false }: AddToCollectionM
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label={`Add ${verse.reference} to a collection`}
+        aria-label={`${inCount > 0 ? `In ${inCount}` : 'Collect'}: add ${verse.reference} to a collection`}
         className={`${btnClass} ${
           inCount > 0
             ? 'border-gold/50 bg-gold/10 text-gold'

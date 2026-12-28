@@ -6,12 +6,15 @@ import { copyVersesResult, shareVersesResult } from '../utils/verseShare'
 import { useToast } from '../hooks/useToast'
 import { VerseCard } from './VerseCard'
 import { HorizontalChipRow } from './HorizontalChipRow'
+import { formatPassageId } from '../utils/formatPassage'
 
 interface VerseResultsProps {
   verses: Verse[]
   matchedTopics: TopicMatch[]
   query: string
   apiUnavailable: boolean
+  unavailableIds?: string[]
+  onRetry?: () => void
   error?: string | null
   isSearching?: boolean
   onFavoriteChange?: () => void
@@ -41,6 +44,8 @@ export function VerseResults({
   matchedTopics,
   query,
   apiUnavailable,
+  unavailableIds = [],
+  onRetry,
   error,
   isSearching,
   onFavoriteChange,
@@ -59,6 +64,10 @@ export function VerseResults({
       return true
     })
   }, [verses, testamentFilter, sourceFilter])
+
+  const unavailablePassages = [
+    ...new Set([...unavailableIds, ...matchedTopics.flatMap((topic) => topic.verseIds)]),
+  ].slice(0, 24)
 
   async function handleCopyAll() {
     await copyVersesResult(query, verses)
@@ -97,6 +106,7 @@ export function VerseResults({
         </div>
         <p className="font-semibold text-red-800">Something went wrong</p>
         <p className="mt-2 text-sm text-red-700">{error}</p>
+        {onRetry && <RetryButton onClick={onRetry} />}
       </div>
     )
   }
@@ -142,22 +152,22 @@ export function VerseResults({
         <div className="animate-fade-in-up rounded-2xl border border-amber-200 bg-amber-50 p-5 text-amber-950">
           <p className="font-semibold">Verse text temporarily unavailable</p>
           <p className="mt-2 text-sm leading-relaxed">
-            The Bible API is not configured on the server. Passage references for your search are shown below.
+            We couldn&apos;t reach the Bible text service. The passages for your search are listed below, so you
+            can look them up or try again.
           </p>
-          {matchedTopics.length > 0 && (
+          {unavailablePassages.length > 0 && (
             <div className="mt-4">
               <p className="text-sm font-medium">Referenced passages for your search:</p>
               <ul className="mt-2 flex flex-wrap gap-2">
-                {matchedTopics.flatMap((topic) =>
-                  topic.verseIds.map((id) => (
-                    <li key={`${topic.topicId}-${id}`} className="rounded-lg bg-white px-2.5 py-1 text-sm">
-                      {formatPassageId(id)}
-                    </li>
-                  )),
-                )}
+                {unavailablePassages.map((id) => (
+                  <li key={id} className="rounded-lg bg-white px-2.5 py-1 text-sm">
+                    {formatPassageId(id)}
+                  </li>
+                ))}
               </ul>
             </div>
           )}
+          {onRetry && <RetryButton onClick={onRetry} />}
         </div>
       )}
 
@@ -216,7 +226,7 @@ export function VerseResults({
             <p className="text-ink-muted">
               No verses found for &ldquo;{query}&rdquo;.
             </p>
-            <p className="mt-2 text-sm text-ink-muted/80">Try one of these subjects:</p>
+            <p className="mt-2 text-sm text-ink-muted">Try one of these subjects:</p>
             <div className="mt-4 flex flex-wrap justify-center gap-2">
               {RECOVERY_SUGGESTIONS.filter((s) => s !== query.trim().toLowerCase()).map((term) => (
                 <button
@@ -240,6 +250,18 @@ export function VerseResults({
   )
 }
 
+function RetryButton({ onClick }: { onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="touch-manipulation mt-4 rounded-full bg-navy px-4 py-2 text-sm font-semibold text-white transition hover:bg-navy/90 active:scale-95"
+    >
+      Try again
+    </button>
+  )
+}
+
 function FilterChip({ label, active, onClick }: { label: string; active: boolean; onClick: () => void }) {
   return (
     <button
@@ -253,81 +275,4 @@ function FilterChip({ label, active, onClick }: { label: string; active: boolean
       {label}
     </button>
   )
-}
-
-function formatPassageId(id: string): string {
-  const bookNames: Record<string, string> = {
-    GEN: 'Genesis',
-    EXO: 'Exodus',
-    LEV: 'Leviticus',
-    NUM: 'Numbers',
-    DEU: 'Deuteronomy',
-    JOS: 'Joshua',
-    JDG: 'Judges',
-    RUT: 'Ruth',
-    '1SA': '1 Samuel',
-    '2SA': '2 Samuel',
-    '1KI': '1 Kings',
-    '2KI': '2 Kings',
-    '1CH': '1 Chronicles',
-    '2CH': '2 Chronicles',
-    EZR: 'Ezra',
-    NEH: 'Nehemiah',
-    EST: 'Esther',
-    JOB: 'Job',
-    PSA: 'Psalm',
-    PRO: 'Proverbs',
-    ECC: 'Ecclesiastes',
-    SNG: 'Song of Songs',
-    ISA: 'Isaiah',
-    JER: 'Jeremiah',
-    LAM: 'Lamentations',
-    EZK: 'Ezekiel',
-    DAN: 'Daniel',
-    HOS: 'Hosea',
-    JOL: 'Joel',
-    AMO: 'Amos',
-    OBA: 'Obadiah',
-    JON: 'Jonah',
-    MIC: 'Micah',
-    NAH: 'Nahum',
-    HAB: 'Habakkuk',
-    ZEP: 'Zephaniah',
-    HAG: 'Haggai',
-    ZEC: 'Zechariah',
-    MAL: 'Malachi',
-    MAT: 'Matthew',
-    MRK: 'Mark',
-    LUK: 'Luke',
-    JHN: 'John',
-    ACT: 'Acts',
-    ROM: 'Romans',
-    '1CO': '1 Corinthians',
-    '2CO': '2 Corinthians',
-    GAL: 'Galatians',
-    EPH: 'Ephesians',
-    PHP: 'Philippians',
-    PHI: 'Philippians',
-    COL: 'Colossians',
-    '1TH': '1 Thessalonians',
-    '2TH': '2 Thessalonians',
-    '1TI': '1 Timothy',
-    '2TI': '2 Timothy',
-    TIT: 'Titus',
-    PHM: 'Philemon',
-    HEB: 'Hebrews',
-    JAS: 'James',
-    '1PE': '1 Peter',
-    '2PE': '2 Peter',
-    '1JN': '1 John',
-    '2JN': '2 John',
-    '3JN': '3 John',
-    JUD: 'Jude',
-    REV: 'Revelation',
-  }
-
-  const [book, chapter, ...rest] = id.split('.')
-  const bookName = bookNames[book] ?? book
-  const versePart = rest.length > 0 ? `:${rest.join('-')}` : ''
-  return `${bookName} ${chapter}${versePart}`
 }

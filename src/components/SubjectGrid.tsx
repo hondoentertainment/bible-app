@@ -79,7 +79,7 @@ function TopicCard({
       </p>
       <span
         className={`mt-4 text-[0.65rem] font-semibold tracking-[0.18em] uppercase ${
-          isActive ? 'text-gold' : 'text-ink-muted/70 group-hover:text-gold'
+          isActive ? 'text-gold' : 'text-ink-muted group-hover:text-gold'
         }`}
       >
         Explore verses →
@@ -225,7 +225,7 @@ export function SubjectGrid({
         )}
 
         {filteredTopics.length > 0 && (
-          <p className="mb-5 text-xs font-medium tracking-wide text-ink-muted/80 uppercase" aria-live="polite">
+          <p className="mb-5 text-xs font-medium tracking-wide text-ink-muted uppercase" aria-live="polite">
             Showing {visibleTopics.length} of {filteredTopics.length}
             {filter.trim() ? ` matching “${filter.trim()}”` : ' subjects'}
           </p>
@@ -282,8 +282,7 @@ function CategoryTab({
   return (
     <button
       type="button"
-      role="tab"
-      aria-selected={active}
+      aria-pressed={active}
       onClick={onClick}
       className={`shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition ${
         active
@@ -292,7 +291,7 @@ function CategoryTab({
       }`}
     >
       {label}
-      <span className={`ml-1.5 text-xs ${active ? 'text-white/85' : 'text-ink-muted/70'}`}>
+      <span className={`ml-1.5 text-xs ${active ? 'text-white' : 'text-ink-muted'}`}>
         {count}
       </span>
     </button>

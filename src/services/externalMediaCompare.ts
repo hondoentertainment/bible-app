@@ -1,6 +1,5 @@
-import { TOPICS, searchTopics, type Topic } from '../data/topics'
 import { extractCompareLines } from './textCompare'
-import { fetchPassages } from './bibleApi'
+import { attachVerses, findThemeParallels, toTopicMatches } from './themeParallels'
 import type {
   BookSearchResult,
   ExternalMediaCompareOptions,
@@ -11,129 +10,40 @@ import type {
 } from '../types/externalMedia'
 import { DEFAULT_EXTERNAL_COMPARE_OPTIONS } from '../types/externalMedia'
 import type { TopicMatch } from '../types'
-import type { LoadedParallel, ScriptureParallel } from '../types/media'
-
-function scoreTextAgainstTopic(text: string, topic: Topic): number {
-  const lower = text.toLowerCase()
-  let score = 0
-  for (const keyword of topic.keywords) {
-    if (lower.includes(keyword.toLowerCase())) {
-      score += keyword.includes(' ') ? 4 : 2
-    }
-  }
-  if (lower.includes(topic.name.toLowerCase())) score += 3
-  return score
-}
-
-function findBestLineForTopic(lines: string[], topic: Topic): string | null {
-  let best: { line: string; score: number } | null = null
-  for (const line of lines) {
-    const score = scoreTextAgainstTopic(line, topic)
-    if (score > 0 && (!best || score > best.score)) {
-      best = { line, score }
-    }
-  }
-  return best?.line ?? null
-}
-
-function buildTopicMatches(topics: Topic[]): TopicMatch[] {
-  return topics.map((topic) => ({
-    topicId: topic.id,
-    topicName: topic.name,
-    description: topic.description,
-    score: 0,
-    verseIds: topic.verseIds,
-  }))
-}
+import type { LoadedParallel } from '../types/media'
 
 async function compareTextToScripture(
   text: string,
-  title: string,
-  kind: 'book' | 'movie' | 'tv' | 'song' | 'generic',
+  kind: 'book' | 'movie' | 'tv' | 'generic',
   options: ExternalMediaCompareOptions,
 ): Promise<{
   parallels: LoadedParallel[]
   matchedTopics: TopicMatch[]
   apiUnavailable: boolean
 }> {
-  const opts = { ...DEFAULT_EXTERNAL_COMPARE_OPTIONS, ...options }
-  const maxParallels = opts.maxParallels!
-  const versesPerParallel = opts.versesPerParallel!
-  const maxTopics = opts.maxTopics!
+  const { maxParallels, versesPerParallel, maxTopics } = {
+    ...DEFAULT_EXTERNAL_COMPARE_OPTIONS,
+    ...options,
+  }
 
-  const lines = extractCompareLines(text, kind)
-  const fullText = text.toLowerCase()
+  const { parallels, topics } = findThemeParallels(text, extractCompareLines(text, kind), {
+    maxParallels: maxParallels!,
+    versesPerParallel: versesPerParallel!,
+    maxTopics: maxTopics!,
+    allowSharedLine: kind === 'generic',
+  })
 
-  const topicScores = TOPICS.map((topic) => ({
-    topic,
-    score: scoreTextAgainstTopic(fullText, topic),
-  }))
-    .filter((t) => t.score > 0)
-    .sort((a, b) => b.score - a.score)
-    .slice(0, maxTopics)
-
-  const matchedTopics =
-    topicScores.length > 0
-      ? topicScores.map((t) => t.topic)
-      : searchTopics(title).slice(0, Math.min(3, maxTopics))
-
-  const parallels: ScriptureParallel[] = []
-  const usedLines = new Set<string>()
-
-  for (const topic of matchedTopics) {
-    if (parallels.length >= maxParallels) break
-
-    const mediaLine = findBestLineForTopic(lines, topic)
-    if (!mediaLine || usedLines.has(mediaLine)) continue
-    usedLines.add(mediaLine)
-
-    parallels.push({
-      id: `${topic.id}-${parallels.length}`,
+  const loaded = await attachVerses(
+    parallels.map(({ id, topic, line, connection, verseIds }) => ({
+      id,
       theme: topic.name,
-      mediaLine: { text: mediaLine },
-      verseIds: topic.verseIds.slice(0, versesPerParallel),
-      connection: `${topic.description}. This ${title} touches on "${topic.name.toLowerCase()}" — a theme woven throughout Scripture.`,
-    })
-  }
+      mediaLine: { text: line },
+      connection,
+      verseIds,
+    })),
+  )
 
-  if (parallels.length === 0 && lines.length > 0) {
-    const excerpt = lines.find((s) => s.length > 40) ?? lines[0]
-    const fallbackTopic = matchedTopics[0] ?? TOPICS[0]
-    parallels.push({
-      id: 'fallback',
-      theme: fallbackTopic.name,
-      mediaLine: { text: excerpt },
-      verseIds: fallbackTopic.verseIds.slice(0, versesPerParallel),
-      connection: `Explore how "${title}" relates to ${fallbackTopic.name.toLowerCase()} in Scripture.`,
-    })
-  }
-
-  const limitedParallels = parallels.slice(0, maxParallels)
-  const loadedParallels: LoadedParallel[] = limitedParallels.map((p) => ({ ...p, verses: [] }))
-  const allVerseIds = [...new Set(limitedParallels.flatMap((p) => p.verseIds))]
-  let apiUnavailable = false
-
-  try {
-    const verses = await fetchPassages(allVerseIds)
-    const verseById = Object.fromEntries(verses.map((v) => [v.id, v]))
-    for (const parallel of loadedParallels) {
-      parallel.verses = parallel.verseIds
-        .map((id) => verseById[id])
-        .filter((v): v is NonNullable<typeof v> => v !== undefined)
-    }
-  } catch (err) {
-    if (err instanceof Error && err.message === 'API_UNAVAILABLE') {
-      apiUnavailable = true
-    } else {
-      throw err
-    }
-  }
-
-  return {
-    parallels: loadedParallels,
-    matchedTopics: buildTopicMatches(matchedTopics),
-    apiUnavailable,
-  }
+  return { ...loaded, matchedTopics: toTopicMatches(topics) }
 }
 
 export async function compareQuoteToScripture(
@@ -146,7 +56,6 @@ export async function compareQuoteToScripture(
 
   const { parallels, matchedTopics, apiUnavailable } = await compareTextToScripture(
     trimmed,
-    displayTitle,
     'generic',
     options,
   )
@@ -255,7 +164,6 @@ export async function compareBookToScripture(
 
   const { parallels, matchedTopics, apiUnavailable } = await compareTextToScripture(
     compareText,
-    book.title,
     'book',
     options,
   )
@@ -308,7 +216,6 @@ export async function compareMovieToScripture(
 
   const { parallels, matchedTopics, apiUnavailable } = await compareTextToScripture(
     compareText,
-    resolved.title,
     'movie',
     options,
   )
@@ -360,7 +267,6 @@ export async function compareTvToScripture(
 
   const { parallels, matchedTopics, apiUnavailable } = await compareTextToScripture(
     compareText,
-    resolved.title,
     'tv',
     options,
   )

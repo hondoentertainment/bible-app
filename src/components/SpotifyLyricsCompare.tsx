@@ -638,7 +638,7 @@ function TrackResult({
         <p className="truncate font-semibold text-navy">{track.name}</p>
         <p className="truncate text-sm text-ink-muted">
           {track.artist}
-          {track.album && <span className="text-ink-muted/70"> · {track.album}</span>}
+          {track.album && <span className="text-ink-muted"> · {track.album}</span>}
         </p>
         {track.previewUrl && (
           <audio

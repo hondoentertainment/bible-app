@@ -1,10 +1,8 @@
-import { TOPICS, searchTopics, type Topic } from '../data/topics'
 import { extractCompareLines } from './textCompare'
-import { fetchPassages } from './bibleApi'
+import { attachVerses, findThemeParallels, toTopicMatches } from './themeParallels'
 import type { SpotifyTrackResult } from '../types/lyrics'
-import type { LyricScriptureParallel, LyricsComparisonResult, ManualTrackInput, CompareOptions } from '../types/lyrics'
+import type { LyricsComparisonResult, ManualTrackInput, CompareOptions } from '../types/lyrics'
 import { DEFAULT_COMPARE_OPTIONS } from '../types/lyrics'
-import type { TopicMatch } from '../types'
 
 export interface SpotifySearchResponse {
   tracks: SpotifyTrackResult[]
@@ -62,41 +60,6 @@ export async function fetchTrackLyrics(artist: string, track: string): Promise<s
   return data.plainLyrics
 }
 
-function scoreLineAgainstTopic(line: string, topic: Topic): number {
-  const lower = line.toLowerCase()
-  let score = 0
-  for (const keyword of topic.keywords) {
-    if (lower.includes(keyword.toLowerCase())) {
-      score += keyword.includes(' ') ? 3 : 1
-    }
-  }
-  if (lower.includes(topic.name.toLowerCase())) score += 2
-  return score
-}
-
-function findBestLineForTopic(lines: string[], topic: Topic): string | null {
-  let best: { line: string; score: number } | null = null
-  for (const line of lines) {
-    const trimmed = line.trim()
-    if (trimmed.length < 8) continue
-    const score = scoreLineAgainstTopic(trimmed, topic)
-    if (score > 0 && (!best || score > best.score)) {
-      best = { line: trimmed, score }
-    }
-  }
-  return best?.line ?? null
-}
-
-function buildTopicMatches(topics: Topic[]): TopicMatch[] {
-  return topics.map((topic) => ({
-    topicId: topic.id,
-    topicName: topic.name,
-    description: topic.description,
-    score: 0,
-    verseIds: topic.verseIds,
-  }))
-}
-
 function toTrackResult(input: ManualTrackInput): SpotifyTrackResult {
   return {
     id: `manual-${input.name}-${input.artist}`.replace(/\s+/g, '-').toLowerCase(),
@@ -125,84 +88,28 @@ export async function compareLyricsToScripture(
 
   const lines = extractCompareLines(lyrics, 'song')
 
-  const topicScores = TOPICS.map((topic) => {
-    const fullText = lyrics.toLowerCase()
-    let score = 0
-    for (const keyword of topic.keywords) {
-      const kw = keyword.toLowerCase()
-      if (fullText.includes(kw)) score += kw.includes(' ') ? 4 : 2
-    }
-    return { topic, score }
+  const { parallels, topics } = findThemeParallels(lyrics, lines, {
+    maxParallels,
+    versesPerParallel,
+    maxTopics,
   })
-    .filter((t) => t.score > 0)
-    .sort((a, b) => b.score - a.score)
-    .slice(0, maxTopics)
 
-  const matchedTopics = topicScores.length > 0
-    ? topicScores.map((t) => t.topic)
-    : searchTopics(track.name).slice(0, Math.min(3, maxTopics))
-
-  const parallels: LyricScriptureParallel[] = []
-  const usedLines = new Set<string>()
-
-  for (const topic of matchedTopics) {
-    if (parallels.length >= maxParallels) break
-
-    const lyricLine = findBestLineForTopic(lines, topic)
-    if (!lyricLine || usedLines.has(lyricLine)) continue
-    usedLines.add(lyricLine)
-
-    parallels.push({
-      id: `${topic.id}-${parallels.length}`,
-      lyricLine,
+  const loaded = await attachVerses(
+    parallels.map(({ id, topic, line, connection, verseIds }) => ({
+      id,
+      lyricLine: line,
       theme: topic.name,
       topicId: topic.id,
-      connection: `${topic.description}. This lyric touches on "${topic.name.toLowerCase()}" — a theme woven throughout Scripture.`,
-      verseIds: topic.verseIds.slice(0, versesPerParallel),
-      verses: [],
-    })
-  }
-
-  if (parallels.length === 0 && lines.length > 0) {
-    const chorus = lines.find((l) => l.length > 20) ?? lines[0]
-    const fallbackTopic = matchedTopics[0] ?? TOPICS[0]
-    parallels.push({
-      id: 'fallback',
-      lyricLine: chorus,
-      theme: fallbackTopic.name,
-      topicId: fallbackTopic.id,
-      connection: `Explore how this song relates to ${fallbackTopic.name.toLowerCase()} in Scripture.`,
-      verseIds: fallbackTopic.verseIds.slice(0, versesPerParallel),
-      verses: [],
-    })
-  }
-
-  const limitedParallels = parallels.slice(0, maxParallels)
-  const allVerseIds = [...new Set(limitedParallels.flatMap((p) => p.verseIds))]
-  let apiUnavailable = false
-
-  try {
-    const verses = await fetchPassages(allVerseIds)
-    const verseById = Object.fromEntries(verses.map((v) => [v.id, v]))
-    for (const parallel of limitedParallels) {
-      parallel.verses = parallel.verseIds
-        .map((id) => verseById[id])
-        .filter((v): v is NonNullable<typeof v> => v !== undefined)
-    }
-  } catch (err) {
-    if (err instanceof Error && err.message === 'API_UNAVAILABLE') {
-      apiUnavailable = true
-    } else {
-      throw err
-    }
-  }
+      connection,
+      verseIds,
+    })),
+  )
 
   return {
     track,
     lyrics,
-    parallels: limitedParallels,
-    matchedTopics: buildTopicMatches(matchedTopics),
-    apiUnavailable,
+    ...loaded,
+    matchedTopics: toTopicMatches(topics),
   }
 }
 

@@ -1,3 +1,5 @@
+import { matchTheme } from '../utils/themeMatch'
+
 export interface Topic {
   id: string
   name: string
@@ -808,6 +810,11 @@ export function getCategoryForTopic(topicId: string): TopicCategory | undefined 
   return TOPIC_CATEGORIES.find((c) => c.topicIds.includes(topicId))
 }
 
+/** True when some word in the text starts with the query ("forg" → "Forgiveness"). */
+function hasWordStart(text: string, query: string): boolean {
+  return ` ${text.toLowerCase()}`.includes(` ${query}`)
+}
+
 export function searchTopics(query: string): Topic[] {
   const normalized = query.trim().toLowerCase()
   if (!normalized) return []
@@ -815,17 +822,18 @@ export function searchTopics(query: string): Topic[] {
   return TOPICS.map((topic) => {
     let score = 0
 
-    if (topic.name.toLowerCase().includes(normalized)) score += 10
-    else if (topic.name.toLowerCase().startsWith(normalized)) score += 8
-    else if (normalized.length >= 2 && topic.name.toLowerCase().split(/\s+/).some((w) => w.startsWith(normalized))) score += 7
-    if (topic.id.includes(normalized)) score += 8
+    if (topic.name.toLowerCase() === normalized) score += 20
+    else if (hasWordStart(topic.name, normalized)) score += 10
+    if (hasWordStart(topic.id.replace(/-/g, ' '), normalized)) score += 8
 
     for (const keyword of topic.keywords) {
       if (keyword === normalized) score += 12
-      else if (keyword.includes(normalized) || normalized.includes(keyword)) score += 6
+      else if (hasWordStart(keyword, normalized)) score += 6
     }
+    // Longer searches ("dealing with grief") contain keywords rather than start them.
+    score += matchTheme(normalized, topic).score * 3
 
-    if (topic.description.toLowerCase().includes(normalized)) score += 3
+    if (hasWordStart(topic.description, normalized)) score += 3
 
     return { topic, score }
   })

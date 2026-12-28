@@ -2,6 +2,32 @@
 
 All notable changes to Scripture Search are documented here.
 
+## [1.5.0] - 2026-12-28
+
+### Fixed
+- Verse ranges (e.g. 1 Corinthians 13:4-7) and passages in Philippians, Mark and Nahum were dropped from story, lyric and quote comparisons: 51 of the 156 passages behind curated stories never appeared
+- Theme matching compares whole words, so "forest" no longer matches Rest; text with no clear theme says so instead of defaulting to Love
+- Browser and phone Back steps through the app instead of leaving it
+- The installed app opens offline
+- Choosing another story from a theme trail opens it
+- A slower earlier search can no longer replace a newer one
+- Verse of the day follows the reader's own date; its label matches the verse shown offline
+- Failed lookups give a plain message and a retry instead of raw API output or "No verses found"
+- Completed reading plans can be restarted
+- Nahum counts as Old Testament in filters
+
+### Added
+- References accept abbreviations, ordinals, dashes and whole chapters
+- Chapter view shows verse numbers and highlights the verse you came from
+- Each comparison names the words it matched on
+- Backup and restore of saved items
+- PNG app icons for iOS and Android
+
+### Changed
+- Bible proxy forwards only the two calls the app makes, and lets the edge cache answers
+- Related passages load on request
+- Favorites hold 1,000 verses (was 50, silently dropping the oldest)
+
 ## [1.4.0] — 2026-07-18
 
 ### Added

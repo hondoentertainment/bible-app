@@ -22,7 +22,11 @@ const SpotifyLyricsCompare = lazy(() =>
 )
 import { VerseResults } from './components/VerseResults'
 import { ReadingSettingsPanel } from './components/ReadingSettingsPanel'
-import { initReadingSettings } from './hooks/useReadingSettings'
+import {
+  READING_SETTINGS_EVENT,
+  getReadingSettings,
+  initReadingSettings,
+} from './hooks/useReadingSettings'
 import { maybeShowDailyNotification } from './hooks/useDailyNotification'
 import { addRecentSearch, getRecentSearches } from './hooks/useRecentSearches'
 import type { SavedComparison } from './hooks/useFavorites'
@@ -90,37 +94,21 @@ export default function App() {
   const [quoteText, setQuoteText] = useState(initial.quoteText)
   const [quoteTitle, setQuoteTitle] = useState(initial.quoteTitle)
 
+  // Remounts the current view when Back or Forward lands on a different comparison.
+  const [viewKey, setViewKey] = useState(0)
+
   const mainRef = useRef<HTMLElement>(null)
   const didInitUrlSearch = useRef(false)
+  const latestSearch = useRef(0)
   const headerCompactRef = useRef(false)
   const showFabRef = useRef(false)
 
-  const syncUrl = useCallback(
-    (overrides: Partial<{
-      mode: AppMode
-      q: string
-      storyId: string
-      artist: string
-      track: string
-      quoteTitle: string
-      quoteText: string
-    }> = {}) => {
-      writeAppUrlState({
-        mode: overrides.mode ?? mode,
-        q: overrides.q ?? (mode === 'subjects' ? activeQuery : ''),
-        storyId: overrides.storyId ?? storyId,
-        artist: overrides.artist ?? lyricsArtist,
-        track: overrides.track ?? lyricsTrack,
-        quoteTitle: overrides.quoteTitle ?? quoteTitle,
-        quoteText: overrides.quoteText ?? quoteText,
-      })
-    },
-    [mode, activeQuery, storyId, lyricsArtist, lyricsTrack, quoteTitle, quoteText],
-  )
-
   const runSearch = useCallback(async (searchQuery: string) => {
     const trimmed = searchQuery.trim()
+    // Only the most recent search may update the screen.
+    const searchId = ++latestSearch.current
     if (!trimmed) {
+      setIsSearching(false)
       setActiveQuery('')
       setResult(emptyResult)
       setError(null)
@@ -135,6 +123,7 @@ export default function App() {
 
     try {
       const searchResult = await searchBySubject(trimmed)
+      if (searchId !== latestSearch.current) return
       setResult(searchResult)
       setRecentSearches(addRecentSearch(trimmed))
       trackEvent('search', {
@@ -143,16 +132,19 @@ export default function App() {
         source: searchResult.source,
       })
     } catch (err) {
+      if (searchId !== latestSearch.current) return
       const message = err instanceof Error ? err.message : 'Search failed'
       setError(message)
       setResult(emptyResult)
     } finally {
-      setIsSearching(false)
+      if (searchId === latestSearch.current) setIsSearching(false)
     }
   }, [])
 
   function handleModeChange(next: AppMode) {
     trackEvent('mode_change', { mode: next })
+    latestSearch.current++
+    setIsSearching(false)
     setMode(next)
     setQuery('')
     setActiveQuery('')
@@ -165,7 +157,6 @@ export default function App() {
     setQuoteText('')
     setQuoteTitle('')
     scrollToTop()
-    writeAppUrlState({ mode: next, q: '', storyId: '', artist: '', track: '', quoteTitle: '', quoteText: '' })
   }
 
   function exploreSubject(topicName: string) {
@@ -178,7 +169,6 @@ export default function App() {
     trackEvent('comparison_open', { context: 'story', id })
     setMode('stories')
     setStoryId(id)
-    writeAppUrlState({ mode: 'stories', q: '', storyId: id, artist: '', track: '', quoteTitle: '', quoteText: '' })
     scrollToTop()
   }
 
@@ -186,7 +176,6 @@ export default function App() {
     setMode('lyrics')
     setLyricsArtist(artist)
     setLyricsTrack(track)
-    writeAppUrlState({ mode: 'lyrics', q: '', storyId: '', artist, track, quoteTitle: '', quoteText: '' })
     scrollToTop()
   }
 
@@ -194,15 +183,6 @@ export default function App() {
     if (comparison.kind === 'story' && comparison.storyId) {
       setMode('stories')
       setStoryId(comparison.storyId)
-      writeAppUrlState({
-        mode: 'stories',
-        q: '',
-        storyId: comparison.storyId,
-        artist: '',
-        track: '',
-        quoteTitle: '',
-        quoteText: '',
-      })
       scrollToTop()
       return
     }
@@ -211,15 +191,6 @@ export default function App() {
       setMode('lyrics')
       setLyricsArtist(comparison.artist)
       setLyricsTrack(comparison.track)
-      writeAppUrlState({
-        mode: 'lyrics',
-        q: '',
-        storyId: '',
-        artist: comparison.artist,
-        track: comparison.track,
-        quoteTitle: '',
-        quoteText: '',
-      })
       scrollToTop()
       return
     }
@@ -228,20 +199,13 @@ export default function App() {
       setMode('quote')
       setQuoteText(comparison.quoteText)
       setQuoteTitle(comparison.title)
-      writeAppUrlState({
-        mode: 'quote',
-        q: '',
-        storyId: '',
-        artist: '',
-        track: '',
-        quoteTitle: comparison.title,
-        quoteText: comparison.quoteText,
-      })
       scrollToTop()
     }
   }
 
   const handleClearSearch = useCallback(() => {
+    latestSearch.current++
+    setIsSearching(false)
     setQuery('')
     setActiveQuery('')
     setResult(emptyResult)
@@ -277,8 +241,47 @@ export default function App() {
   }, [runSearch, initial.q, initial.mode])
 
   useEffect(() => {
-    syncUrl()
-  }, [syncUrl])
+    writeAppUrlState({
+      mode,
+      q: activeQuery,
+      storyId,
+      artist: lyricsArtist,
+      track: lyricsTrack,
+      quoteTitle,
+      quoteText,
+    })
+  }, [mode, activeQuery, storyId, lyricsArtist, lyricsTrack, quoteTitle, quoteText])
+
+  useEffect(() => {
+    const onPopState = () => {
+      const state = readAppUrlState()
+      setMode(state.mode)
+      setStoryId(state.storyId)
+      setLyricsArtist(state.artist)
+      setLyricsTrack(state.track)
+      setQuoteText(state.quoteText)
+      setQuoteTitle(state.quoteTitle)
+      setQuery(state.q)
+      setMobileSearchOpen(false)
+      setViewKey((k) => k + 1)
+      void runSearch(state.q)
+    }
+    window.addEventListener('popstate', onPopState)
+    return () => window.removeEventListener('popstate', onPopState)
+  }, [runSearch])
+
+  // Turning ESV on or off should show in the results already on screen.
+  useEffect(() => {
+    let showEsv = getReadingSettings().showEsv
+    const onSettings = () => {
+      const next = getReadingSettings().showEsv
+      if (next === showEsv) return
+      showEsv = next
+      if (activeQuery) void runSearch(activeQuery)
+    }
+    window.addEventListener(READING_SETTINGS_EVENT, onSettings)
+    return () => window.removeEventListener(READING_SETTINGS_EVENT, onSettings)
+  }, [activeQuery, runSearch])
 
   useEffect(() => {
     if (!headerCompact) setMobileSearchOpen(false)
@@ -373,7 +376,7 @@ export default function App() {
     <div className="app-shell relative min-h-screen">
       <SkipLink />
 
-      <div className="site-header__hero safe-top relative">
+      <div className="site-header__hero safe-top relative z-20">
         <div className="absolute right-4 top-4 z-10 sm:right-6">
           <ThemeToggle />
         </div>
@@ -460,7 +463,7 @@ export default function App() {
         ref={mainRef}
         id="main-content"
         tabIndex={-1}
-        key={mode}
+        key={`${mode}-${viewKey}`}
         className="animate-fade-in relative z-10 mx-auto max-w-6xl px-4 pt-10 pb-28 outline-none sm:px-6 md:pb-10"
       >
         <Suspense fallback={<ViewFallback />}>
@@ -478,6 +481,8 @@ export default function App() {
                 matchedTopics={result.matchedTopics}
                 query={activeQuery}
                 apiUnavailable={result.apiUnavailable ?? false}
+                unavailableIds={result.unavailableIds}
+                onRetry={() => runSearch(activeQuery)}
                 error={error}
                 isSearching={isSearching}
                 onFavoriteChange={bumpFavorites}

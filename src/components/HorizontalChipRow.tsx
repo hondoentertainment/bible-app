@@ -11,7 +11,7 @@ export function HorizontalChipRow({ children, className = '', ariaLabel }: Horiz
   return (
     <div
       className={`chip-scroll-row flex flex-nowrap gap-2 ${className}`}
-      role={ariaLabel ? 'list' : undefined}
+      role={ariaLabel ? 'group' : undefined}
       aria-label={ariaLabel}
     >
       {children}

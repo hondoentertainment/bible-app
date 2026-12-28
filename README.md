@@ -10,7 +10,7 @@ Search the **NIV**, compare culture with Scripture, and build daily habits — s
 ### Subjects
 - **98 curated topics** with keyword matching (love, faith, hope, grief, and more)
 - **Full-text NIV search** via [API.Bible](https://scripture.api.bible)
-- **Direct reference lookup** — e.g. `John 3:16`, `Romans 8:28`
+- **Direct reference lookup** — e.g. `John 3:16`, `1 Cor 13:4-7`, `Psalm 23`
 - **Filters** — Old/New Testament, curated vs. full-text results
 - **ESV side-by-side** (optional, in reading settings)
 - **Verse of the day**, **7-day reading plans**, **saved favorites**
@@ -26,12 +26,14 @@ Search the **NIV**, compare culture with Scripture, and build daily habits — s
 - Search Spotify (or manual entry) and compare lyrics to NIV themes via LRCLIB
 
 ### Quote
-- Paste any quote, poem, or speech — matched to Scripture themes
+- Paste any quote, poem, or speech — matched to Scripture themes, showing the words behind each match
 
 ### App-wide
 - **Shareable deep links** (`?mode=stories&story=shawshank`, `?mode=lyrics&artist=…&track=…`, etc.)
-- **PWA** with offline Bible passage cache for favorites
-- **Daily verse notifications** (opt-in, reading settings)
+- **PWA** that opens offline, with saved and recently read passages available
+- **Daily verse notification** the first time the app is opened each day (opt-in)
+- **Backup and restore** of saved items as a file (reading settings)
+- **Back and Forward** step through searches and comparisons
 - **Dark mode** and **font size** controls
 
 ## Setup
