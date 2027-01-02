@@ -12,15 +12,24 @@ interface CrossReferencesProps {
 export function CrossReferences({ verseId, compact = false }: CrossReferencesProps) {
   const refs = getCrossReferences(verseId)
   const [verses, setVerses] = useState<Verse[]>([])
+  const [status, setStatus] = useState<'idle' | 'loading' | 'failed'>('idle')
 
   useEffect(() => {
-    const nextRefs = getCrossReferences(verseId)
-    if (nextRefs.length === 0) {
-      setVerses([])
-      return
-    }
-    fetchPassages(nextRefs).then(setVerses).catch(() => setVerses([]))
+    setVerses([])
+    setStatus('idle')
   }, [verseId])
+
+  // Loaded on request: a page of results would otherwise fetch three more
+  // passages per card before anyone asked for them.
+  async function handleShow() {
+    setStatus('loading')
+    try {
+      setVerses(await fetchPassages(refs))
+      setStatus('idle')
+    } catch {
+      setStatus('failed')
+    }
+  }
 
   if (refs.length === 0) return null
 
@@ -37,12 +46,20 @@ export function CrossReferences({ verseId, compact = false }: CrossReferencesPro
           ))}
         </ul>
       ) : (
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {refs.map((id) => (
             <span key={id} className="rounded-md bg-parchment px-2 py-1 text-xs text-ink-muted">
               {formatPassageId(id)}
             </span>
           ))}
+          <button
+            type="button"
+            onClick={handleShow}
+            disabled={status === 'loading'}
+            className="touch-manipulation px-1 py-1 text-xs font-semibold text-navy underline decoration-gold/50 underline-offset-2 hover:text-gold"
+          >
+            {status === 'loading' ? 'Loading…' : status === 'failed' ? 'Couldn’t load — try again' : 'Show text'}
+          </button>
         </div>
       )}
     </div>

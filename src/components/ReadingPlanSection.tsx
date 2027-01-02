@@ -3,6 +3,7 @@ import { getOrderedReadingPlans, getPlanProgress, setPlanProgress, type ReadingP
 import { getTopicById } from '../data/topics'
 import { fetchPassage } from '../services/bibleApi'
 import type { Verse } from '../types'
+import { formatPassageId } from '../utils/formatPassage'
 import { VerseActions } from './VerseActions'
 
 interface ReadingPlanSectionProps {
@@ -39,7 +40,11 @@ export function ReadingPlanSection({ onExploreSubject }: ReadingPlanSectionProps
                 <span className="line-clamp-1 font-semibold text-navy">{plan.title}</span>
                 <span className="mt-1 line-clamp-2 flex-1 text-sm text-ink-muted">{plan.description}</span>
                 <span className="mt-3 text-xs text-gold">
-                  {progress > 0 ? `Day ${progress} of 7 · Continue →` : 'Start plan →'}
+                  {progress >= 7
+                    ? 'Completed ✓'
+                    : progress > 0
+                      ? `Day ${progress + 1} of 7 · Continue →`
+                      : 'Start plan →'}
                 </span>
               </button>
             </li>
@@ -64,12 +69,23 @@ function ReadingPlanView({
   const day = plan.days[dayIndex] ?? plan.days[0]
   const [verse, setVerse] = useState<Verse | null>(null)
 
+  const [failed, setFailed] = useState(false)
+  const [attempt, setAttempt] = useState(0)
+
   useEffect(() => {
-    fetchPassage(day.verseId).then(setVerse).catch(() => setVerse(null))
-  }, [day.verseId])
+    let cancelled = false
+    setVerse(null)
+    setFailed(false)
+    fetchPassage(day.verseId)
+      .then((v) => !cancelled && setVerse(v))
+      .catch(() => !cancelled && setFailed(true))
+    return () => {
+      cancelled = true
+    }
+  }, [day.verseId, attempt])
 
   function markComplete() {
-    const next = Math.min(7, progress + 1)
+    const next = progress >= 7 ? 0 : progress + 1
     setPlanProgress(plan.id, next)
     setProgress(next)
   }
@@ -90,9 +106,24 @@ function ReadingPlanView({
           <div className="mt-6 border-t border-parchment-dark pt-6">
             <div className="flex items-start justify-between gap-4">
               <h3 className="font-display text-xl font-semibold text-navy">{verse.reference}</h3>
-              <VerseActions verse={verse} compact />
+              <VerseActions key={verse.id} verse={verse} compact />
             </div>
             <p className="mt-3 font-display text-lg leading-relaxed text-ink">{verse.text}</p>
+          </div>
+        ) : failed ? (
+          <div className="mt-6 border-t border-parchment-dark pt-6 text-sm text-ink-muted">
+            <p>
+              Today&apos;s passage is{' '}
+              <strong className="text-navy">{formatPassageId(day.verseId)}</strong>, but its text
+              couldn&apos;t be loaded.
+            </p>
+            <button
+              type="button"
+              onClick={() => setAttempt((n) => n + 1)}
+              className="mt-2 font-semibold text-navy underline decoration-gold/50 underline-offset-2"
+            >
+              Try again
+            </button>
           </div>
         ) : (
           <p className="mt-6 text-sm text-ink-muted">Loading verse…</p>

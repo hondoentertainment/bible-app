@@ -1,5 +1,5 @@
 import { fetchPassage } from '../services/bibleApi'
-import { getVerseOfDay } from '../utils/verseOfDay'
+import { dateKeyFor, getVerseOfDay } from '../utils/verseOfDay'
 
 const ENABLED_KEY = 'bible-app-daily-notification'
 const LAST_KEY = 'bible-app-daily-notification-last'
@@ -19,11 +19,18 @@ export async function requestDailyNotificationPermission(): Promise<Notification
   return Notification.requestPermission()
 }
 
+/** Android only allows notifications through the service worker. */
+async function showNotification(title: string, options: NotificationOptions): Promise<void> {
+  const registration = await navigator.serviceWorker?.getRegistration()
+  if (registration) await registration.showNotification(title, options)
+  else new Notification(title, options)
+}
+
 export async function maybeShowDailyNotification(): Promise<void> {
   if (!isDailyNotificationEnabled()) return
   if (!('Notification' in window) || Notification.permission !== 'granted') return
 
-  const today = new Date().toISOString().slice(0, 10)
+  const today = dateKeyFor()
   if (localStorage.getItem(LAST_KEY) === today) return
 
   try {
@@ -31,9 +38,9 @@ export async function maybeShowDailyNotification(): Promise<void> {
     const verse = await fetchPassage(verseId)
     const body = verse.text.length > 120 ? `${verse.text.slice(0, 117)}…` : verse.text
 
-    new Notification(`Verse of the Day · ${topicName}`, {
+    await showNotification(`Verse of the Day · ${topicName}`, {
       body: `${verse.reference}: ${body}`,
-      icon: '/pwa-icon.svg',
+      icon: '/pwa-192.png',
       tag: 'verse-of-day',
     })
     localStorage.setItem(LAST_KEY, today)

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { NIV_BIBLE_ID, TOPICS } from '../data/topics'
+import { MEDIA_COMPARISONS } from '../data/media-comparisons'
 import { normalizePassageId } from './bibleApi'
 
 declare const process: { env: Record<string, string | undefined> }
@@ -60,11 +61,16 @@ async function runWithConcurrency<T, R>(
 
 describe.skipIf(!ENABLED)('live verse resolution', () => {
   const uniqueIds = [
-    ...new Set(TOPICS.flatMap((t) => t.verseIds).map((id) => normalizePassageId(id))),
+    ...new Set(
+      [
+        ...TOPICS.flatMap((t) => t.verseIds),
+        ...MEDIA_COMPARISONS.flatMap((c) => c.parallels.flatMap((p) => p.verseIds)),
+      ].map((id) => normalizePassageId(id)),
+    ),
   ]
 
   it(
-    'resolves every topic verse id against API.Bible',
+    'resolves every topic and story verse id against API.Bible',
     async () => {
       const results = await runWithConcurrency(uniqueIds, CONCURRENCY, checkPassage)
       const failures = results.filter((r) => !r.ok)

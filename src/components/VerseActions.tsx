@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { Verse } from '../types'
 import { isVerseFavorite, toggleFavoriteVerse } from '../hooks/useFavorites'
+import { isChapterPassage } from '../utils/passageContext'
 import { hapticLight } from '../utils/haptics'
 import { copyVerseText, shareVerseText } from '../utils/verseShare'
 import { shareOrDownloadVerseImage } from '../utils/verseImage'
@@ -68,7 +69,7 @@ export function VerseActions({ verse, compact = false, onFavoriteChange }: Verse
     : 'touch-manipulation flex min-h-[44px] items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition-all duration-200 active:scale-95'
 
   return (
-    <div className="flex shrink-0 items-center gap-1.5">
+    <div className="flex flex-wrap items-center gap-1.5">
       <button
         type="button"
         onClick={handleFavorite}
@@ -130,25 +131,28 @@ export function VerseActions({ verse, compact = false, onFavoriteChange }: Verse
         )}
       </button>
 
-      <button
-        type="button"
-        onClick={handleImage}
-        disabled={imaging}
-        className={`${btnClass} border-parchment-dark text-ink-muted hover:border-gold hover:text-gold disabled:opacity-60`}
-        aria-label={`Create a shareable image of ${verse.reference}`}
-      >
-        {imaging ? (
-          <>
-            <span className="spinner h-3.5 w-3.5" aria-hidden />
-            {compact ? null : 'Image…'}
-          </>
-        ) : (
-          <>
-            <ImageIcon />
-            {compact ? null : 'Image'}
-          </>
-        )}
-      </button>
+      {/* A whole chapter does not fit on a shareable image. */}
+      {!isChapterPassage(verse.id) && (
+        <button
+          type="button"
+          onClick={handleImage}
+          disabled={imaging}
+          className={`${btnClass} border-parchment-dark text-ink-muted hover:border-gold hover:text-gold disabled:opacity-60`}
+          aria-label={`Create a shareable image of ${verse.reference}`}
+        >
+          {imaging ? (
+            <>
+              <span className="spinner h-3.5 w-3.5" aria-hidden />
+              {compact ? null : 'Image…'}
+            </>
+          ) : (
+            <>
+              <ImageIcon />
+              {compact ? null : 'Image'}
+            </>
+          )}
+        </button>
+      )}
 
       <AddToCollectionMenu verse={verse} compact={compact} />
     </div>

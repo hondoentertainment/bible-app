@@ -1,4 +1,5 @@
 import type { Verse } from '../types'
+import { stripVerseNumbers } from '../utils/passageContext'
 
 const STORAGE_KEY = 'bible-app-reading-history'
 const MAX_ENTRIES = 24
@@ -49,7 +50,7 @@ export function recordVerseView(verse: Pick<Verse, 'id' | 'reference' | 'text'>)
   const entry: ReadingHistoryEntry = {
     id: verse.id,
     reference: verse.reference,
-    text: (verse.text ?? '').slice(0, 160),
+    text: stripVerseNumbers(verse.text ?? '').slice(0, 160),
     viewedAt: Date.now(),
   }
   const next = [entry, ...read().filter((e) => e.id !== verse.id)].slice(0, MAX_ENTRIES)

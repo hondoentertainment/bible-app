@@ -2,8 +2,8 @@ import type { Verse } from '../types'
 
 const VERSES_KEY = 'bible-app-favorite-verses'
 const COMPARISONS_KEY = 'bible-app-favorite-comparisons'
-const MAX_VERSES = 50
-const MAX_COMPARISONS = 30
+const MAX_VERSES = 1000
+const MAX_COMPARISONS = 300
 
 export interface SavedComparison {
   key: string

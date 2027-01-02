@@ -1,0 +1,559 @@
+{
+ "tuning": [
+  {
+   "text": "It is always darkest before the dawn",
+   "themes": [
+    "hope",
+    "light",
+    "patience"
+   ]
+  },
+  {
+   "text": "I'm gonna be there when your tears fall down",
+   "themes": [
+    "comfort",
+    "faithfulness",
+    "friendship",
+    "love"
+   ]
+  },
+  {
+   "text": "I still set out two cups every morning, out of habit",
+   "themes": [
+    "grief",
+    "loneliness",
+    "marriage"
+   ]
+  },
+  {
+   "text": "We shall fight on the beaches, we shall never surrender",
+   "themes": [
+    "courage",
+    "strength",
+    "victory"
+   ]
+  },
+  {
+   "text": "Somewhere over the rainbow, skies are blue",
+   "themes": [
+    "hope",
+    "heaven",
+    "peace",
+    "creation"
+   ]
+  },
+  {
+   "text": "He who has a why to live can bear almost any how",
+   "themes": [
+    "strength",
+    "suffering",
+    "calling",
+    "hope",
+    "patience"
+   ]
+  },
+  {
+   "text": "You don't get to choose what you were made for, but you can choose to do it",
+   "themes": [
+    "calling",
+    "identity",
+    "work",
+    "obedience"
+   ]
+  },
+  {
+   "text": "Lie awake again, heart pounding, running through the list",
+   "themes": [
+    "anxiety",
+    "fear",
+    "rest"
+   ]
+  },
+  {
+   "text": "I have been a terrible father and I'd like to start again",
+   "themes": [
+    "repentance",
+    "redemption",
+    "parenting",
+    "forgiveness",
+    "transformation",
+    "reconciliation"
+   ]
+  },
+  {
+   "text": "No one puts a lock on this door anymore",
+   "themes": [
+    "freedom",
+    "hospitality",
+    "peace"
+   ]
+  },
+  {
+   "text": "If you're lost, look for the ones running toward the fire",
+   "themes": [
+    "courage",
+    "guidance",
+    "service"
+   ]
+  },
+  {
+   "text": "She gave her last coin to the beggar",
+   "themes": [
+    "money",
+    "kindness",
+    "goodness",
+    "service"
+   ]
+  },
+  {
+   "text": "I am so tired, let me sit by the river a while",
+   "themes": [
+    "rest",
+    "peace"
+   ]
+  },
+  {
+   "text": "All that glitters is not gold",
+   "themes": [
+    "wisdom",
+    "truth",
+    "money",
+    "temptation"
+   ]
+  },
+  {
+   "text": "You were my brother, and you sold me out",
+   "themes": [
+    "truth",
+    "forgiveness",
+    "friendship",
+    "anger",
+    "faithfulness"
+   ]
+  },
+  {
+   "text": "Is there anyone out there",
+   "themes": [
+    "loneliness",
+    "doubt",
+    "prayer"
+   ]
+  },
+  {
+   "text": "I looked at the newborn and the whole world changed",
+   "themes": [
+    "parenting",
+    "transformation",
+    "joy",
+    "love"
+   ]
+  },
+  {
+   "text": "The arc of the moral universe is long",
+   "themes": [
+    "justice",
+    "patience",
+    "hope",
+    "judgment"
+   ]
+  },
+  {
+   "text": "I drank it all and then I drank some more",
+   "themes": [
+    "temptation",
+    "self-control",
+    "shame"
+   ]
+  },
+  {
+   "text": "They laid a place for the stranger at supper",
+   "themes": [
+    "hospitality",
+    "kindness",
+    "community",
+    "provision"
+   ]
+  },
+  {
+   "text": "Preheat the oven to 350 degrees and grease the pan",
+   "themes": []
+  },
+  {
+   "text": "The meeting has been moved to conference room B",
+   "themes": []
+  },
+  {
+   "text": "Click the button to update your account settings",
+   "themes": []
+  },
+  {
+   "text": "The train departs from platform four at 9:15",
+   "themes": []
+  },
+  {
+   "text": "Tighten the bolts with a 10mm wrench",
+   "themes": []
+  },
+  {
+   "text": "The printer is out of toner again",
+   "themes": []
+  },
+  {
+   "text": "Our quarterly revenue grew three percent",
+   "themes": []
+  },
+  {
+   "text": "The recipe calls for two cups of flour",
+   "themes": []
+  },
+  {
+   "text": "Parking is available behind the building",
+   "themes": []
+  },
+  {
+   "text": "Photosynthesis converts carbon dioxide into sugar",
+   "themes": []
+  },
+  {
+   "text": "The bus stops at the corner of Fifth and Main",
+   "themes": []
+  },
+  {
+   "text": "Version 2.3 includes several bug fixes",
+   "themes": []
+  }
+ ],
+ "heldOut": [
+  {
+   "text": "When the whole world walks out, I'll be the one walking in",
+   "themes": [
+    "friendship",
+    "faithfulness",
+    "comfort",
+    "loneliness"
+   ]
+  },
+  {
+   "text": "Every scar I have is a door I made it through",
+   "themes": [
+    "healing",
+    "strength",
+    "suffering",
+    "transformation",
+    "victory"
+   ]
+  },
+  {
+   "text": "The coat still hangs by the door where he left it",
+   "themes": [
+    "grief",
+    "loneliness"
+   ]
+  },
+  {
+   "text": "I've been running so long I forgot what I was running from",
+   "themes": [
+    "rest",
+    "anxiety",
+    "fear",
+    "guidance",
+    "repentance"
+   ]
+  },
+  {
+   "text": "You can take my house and my land but you can't take my name",
+   "themes": [
+    "identity",
+    "freedom",
+    "strength",
+    "courage"
+   ]
+  },
+  {
+   "text": "He pulled me out of the river when I had stopped swimming",
+   "themes": [
+    "salvation",
+    "deliverance",
+    "protection",
+    "strength",
+    "grace"
+   ]
+  },
+  {
+   "text": "I said terrible things, and she opened the door anyway",
+   "themes": [
+    "forgiveness",
+    "grace",
+    "reconciliation",
+    "mercy",
+    "hospitality",
+    "kindness"
+   ]
+  },
+  {
+   "text": "Not all those who wander are lost",
+   "themes": [
+    "guidance",
+    "identity",
+    "freedom",
+    "calling"
+   ]
+  },
+  {
+   "text": "The stars look very different tonight",
+   "themes": [
+    "creation",
+    "transformation",
+    "loneliness",
+    "light",
+    "heaven"
+   ]
+  },
+  {
+   "text": "My knees shook, and I walked up to the microphone",
+   "themes": [
+    "courage",
+    "fear",
+    "anxiety"
+   ]
+  },
+  {
+   "text": "Nobody at the party knew my name",
+   "themes": [
+    "loneliness",
+    "identity"
+   ]
+  },
+  {
+   "text": "It is a far, far better thing that I do, than I have ever done",
+   "themes": [
+    "goodness",
+    "redemption",
+    "courage",
+    "service",
+    "transformation",
+    "love"
+   ]
+  },
+  {
+   "text": "They bulldozed our homes and called it progress",
+   "themes": [
+    "justice",
+    "anger",
+    "truth",
+    "suffering"
+   ]
+  },
+  {
+   "text": "I can't pay the rent and the fridge is bare",
+   "themes": [
+    "provision",
+    "money",
+    "anxiety",
+    "suffering"
+   ]
+  },
+  {
+   "text": "I swore I'd quit, and there I was again at the bar",
+   "themes": [
+    "temptation",
+    "shame",
+    "self-control",
+    "repentance"
+   ]
+  },
+  {
+   "text": "We sang until the sun came up",
+   "themes": [
+    "joy",
+    "friendship",
+    "community",
+    "light",
+    "worship"
+   ]
+  },
+  {
+   "text": "He built that bridge stone by stone for thirty years",
+   "themes": [
+    "patience",
+    "work",
+    "strength",
+    "faithfulness"
+   ]
+  },
+  {
+   "text": "Be the change you wish to see in the world",
+   "themes": [
+    "transformation",
+    "leadership",
+    "goodness",
+    "service",
+    "calling"
+   ]
+  },
+  {
+   "text": "I smashed the plate against the wall",
+   "themes": [
+    "anger"
+   ]
+  },
+  {
+   "text": "We buried the hatchet and had a beer",
+   "themes": [
+    "reconciliation",
+    "forgiveness",
+    "friendship",
+    "peace"
+   ]
+  },
+  {
+   "text": "I asked the ceiling why, and the ceiling said nothing",
+   "themes": [
+    "doubt",
+    "prayer",
+    "loneliness",
+    "suffering"
+   ]
+  },
+  {
+   "text": "Fifty years on, he still reaches for her hand",
+   "themes": [
+    "marriage",
+    "love",
+    "faithfulness"
+   ]
+  },
+  {
+   "text": "Even the smallest person can change the course of the future",
+   "themes": [
+    "hope",
+    "courage",
+    "humility",
+    "calling",
+    "transformation",
+    "strength",
+    "encouragement"
+   ]
+  },
+  {
+   "text": "The guards dropped their keys and we ran for the hills",
+   "themes": [
+    "freedom",
+    "deliverance",
+    "fear"
+   ]
+  },
+  {
+   "text": "I wouldn't trade this little cabin for a palace",
+   "themes": [
+    "contentment",
+    "money",
+    "thanksgiving",
+    "peace"
+   ]
+  },
+  {
+   "text": "Tell my children I was thinking of them",
+   "themes": [
+    "parenting",
+    "love",
+    "grief"
+   ]
+  },
+  {
+   "text": "They say he wore a crown but ate with the servants",
+   "themes": [
+    "humility",
+    "service",
+    "leadership",
+    "hospitality"
+   ]
+  },
+  {
+   "text": "We are such stuff as dreams are made on, and our little life is rounded with a sleep",
+   "themes": [
+    "eternal-life",
+    "rest",
+    "peace",
+    "creation",
+    "grief",
+    "heaven"
+   ]
+  },
+  {
+   "text": "He kept his word when it cost him everything",
+   "themes": [
+    "faithfulness",
+    "truth",
+    "goodness",
+    "trust"
+   ]
+  },
+  {
+   "text": "Something moved behind the curtain and I stopped breathing",
+   "themes": [
+    "fear"
+   ]
+  },
+  {
+   "text": "Your package will arrive between noon and four",
+   "themes": []
+  },
+  {
+   "text": "Store the medication below 25 degrees",
+   "themes": []
+  },
+  {
+   "text": "Turn left at the second roundabout",
+   "themes": []
+  },
+  {
+   "text": "The library closes early on Wednesdays",
+   "themes": []
+  },
+  {
+   "text": "Add the onions and cook until translucent",
+   "themes": []
+  },
+  {
+   "text": "The password must contain at least eight characters",
+   "themes": []
+  },
+  {
+   "text": "Copper conducts electricity better than iron",
+   "themes": []
+  },
+  {
+   "text": "Please submit the form in triplicate",
+   "themes": []
+  },
+  {
+   "text": "The stadium seats forty thousand people",
+   "themes": []
+  },
+  {
+   "text": "Flight 212 is now boarding at gate nine",
+   "themes": []
+  },
+  {
+   "text": "The invoice number is printed at the top right",
+   "themes": []
+  },
+  {
+   "text": "Rinse the brushes with warm soapy water",
+   "themes": []
+  },
+  {
+   "text": "The file could not be saved because the disk is full",
+   "themes": []
+  },
+  {
+   "text": "The square root of nine is three",
+   "themes": []
+  },
+  {
+   "text": "Tickets cost twelve dollars for adults",
+   "themes": []
+  }
+ ]
+}

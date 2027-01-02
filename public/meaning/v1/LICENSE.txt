@@ -1,0 +1,5 @@
+minilm-int8.bin is the sentence-transformers/all-MiniLM-L6-v2 model, converted to
+8-bit weights and gzip-compressed for this app. vocab.txt is that model's vocabulary.
+Both are licensed under the Apache License, Version 2.0:
+https://www.apache.org/licenses/LICENSE-2.0
+Source: https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2

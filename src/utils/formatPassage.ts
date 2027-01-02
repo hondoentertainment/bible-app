@@ -7,18 +7,21 @@ export function formatPassageId(id: string): string {
     EZR: 'Ezra', NEH: 'Nehemiah', EST: 'Esther', JOB: 'Job', PSA: 'Psalm', PRO: 'Proverbs',
     ECC: 'Ecclesiastes', SNG: 'Song of Songs', ISA: 'Isaiah', JER: 'Jeremiah',
     LAM: 'Lamentations', EZK: 'Ezekiel', DAN: 'Daniel', HOS: 'Hosea', JOL: 'Joel',
-    AMO: 'Amos', OBA: 'Obadiah', JON: 'Jonah', MIC: 'Micah', NAH: 'Nahum', HAB: 'Habakkuk',
+    AMO: 'Amos', OBA: 'Obadiah', JON: 'Jonah', MIC: 'Micah', NAH: 'Nahum', NAM: 'Nahum', HAB: 'Habakkuk',
     ZEP: 'Zephaniah', HAG: 'Haggai', ZEC: 'Zechariah', MAL: 'Malachi', MAT: 'Matthew',
     MRK: 'Mark', LUK: 'Luke', JHN: 'John', ACT: 'Acts', ROM: 'Romans',
     '1CO': '1 Corinthians', '2CO': '2 Corinthians', GAL: 'Galatians', EPH: 'Ephesians',
-    PHP: 'Philippians', PHI: 'Philippians', COL: 'Colossians', '1TH': '1 Thessalonians',
+    PHP: 'Philippians', PHI: 'Philippians', MAR: 'Mark', COL: 'Colossians', '1TH': '1 Thessalonians',
     '2TH': '2 Thessalonians', '1TI': '1 Timothy', '2TI': '2 Timothy', TIT: 'Titus',
     PHM: 'Philemon', HEB: 'Hebrews', JAS: 'James', '1PE': '1 Peter', '2PE': '2 Peter',
     '1JN': '1 John', '2JN': '2 John', '3JN': '3 John', JUD: 'Jude', REV: 'Revelation',
   }
 
-  const [book, chapter, ...rest] = id.split('.')
+  const [start, end] = id.split('-')
+  const [book, chapter, verse] = start.split('.')
   const bookName = bookNames[book] ?? book
-  const versePart = rest.length > 0 ? `:${rest.join('-')}` : ''
-  return `${bookName} ${chapter}${versePart}`
+  if (!chapter) return bookName
+  const versePart = verse ? `:${verse}` : ''
+  const endPart = end ? `-${end.split('.').at(-1)}` : ''
+  return `${bookName} ${chapter}${versePart}${endPart}`
 }

@@ -4,6 +4,7 @@ import { PassageExpander } from './PassageExpander'
 import { CrossReferences } from './CrossReferences'
 import { VerseAudioButton } from './VerseAudioButton'
 import { ShareImageButton } from './ShareImageButton'
+import { formatPassageId } from '../utils/formatPassage'
 
 interface ScriptureParallelCardProps {
   parallel: LoadedParallel
@@ -20,18 +21,18 @@ const TYPE_STYLES: Record<MediaType, { bg: string; label: string; icon: string }
   },
   movie: {
     bg: 'from-indigo-900/[0.06] to-white',
-    label: 'text-indigo-900',
-    icon: 'bg-indigo-900/10 text-indigo-900',
+    label: 'text-navy',
+    icon: 'bg-indigo-900/10 text-navy',
   },
   tv: {
     bg: 'from-sky-800/[0.06] to-white',
-    label: 'text-sky-900',
-    icon: 'bg-sky-800/10 text-sky-800',
+    label: 'text-tv',
+    icon: 'bg-sky-800/10 text-tv',
   },
   song: {
     bg: 'from-[#1DB954]/[0.06] to-white',
-    label: 'text-[#1a7a3a]',
-    icon: 'bg-[#1DB954]/15 text-[#1DB954]',
+    label: 'text-song',
+    icon: 'bg-[#1DB954]/15 text-song',
   },
 }
 
@@ -168,28 +169,4 @@ function MediaTypeIcon({ type }: { type: MediaType }) {
       <path strokeLinecap="round" strokeLinejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
     </svg>
   )
-}
-
-function formatPassageId(id: string): string {
-  const bookNames: Record<string, string> = {
-    GEN: 'Genesis', EXO: 'Exodus', LEV: 'Leviticus', NUM: 'Numbers', DEU: 'Deuteronomy',
-    JOS: 'Joshua', JDG: 'Judges', RUT: 'Ruth', '1SA': '1 Samuel', '2SA': '2 Samuel',
-    '1KI': '1 Kings', '2KI': '2 Kings', '1CH': '1 Chronicles', '2CH': '2 Chronicles',
-    EZR: 'Ezra', NEH: 'Nehemiah', EST: 'Esther', JOB: 'Job', PSA: 'Psalm', PRO: 'Proverbs',
-    ECC: 'Ecclesiastes', SNG: 'Song of Songs', ISA: 'Isaiah', JER: 'Jeremiah',
-    LAM: 'Lamentations', EZK: 'Ezekiel', DAN: 'Daniel', HOS: 'Hosea', JOL: 'Joel',
-    AMO: 'Amos', OBA: 'Obadiah', JON: 'Jonah', MIC: 'Micah', NAH: 'Nahum', HAB: 'Habakkuk',
-    ZEP: 'Zephaniah', HAG: 'Haggai', ZEC: 'Zechariah', MAL: 'Malachi', MAT: 'Matthew',
-    MRK: 'Mark', LUK: 'Luke', JHN: 'John', ACT: 'Acts', ROM: 'Romans',
-    '1CO': '1 Corinthians', '2CO': '2 Corinthians', GAL: 'Galatians', EPH: 'Ephesians',
-    PHP: 'Philippians', PHI: 'Philippians', COL: 'Colossians', '1TH': '1 Thessalonians',
-    '2TH': '2 Thessalonians', '1TI': '1 Timothy', '2TI': '2 Timothy', TIT: 'Titus',
-    PHM: 'Philemon', HEB: 'Hebrews', JAS: 'James', '1PE': '1 Peter', '2PE': '2 Peter',
-    '1JN': '1 John', '2JN': '2 John', '3JN': '3 John', JUD: 'Jude', REV: 'Revelation',
-  }
-
-  const [book, chapter, ...rest] = id.split('.')
-  const bookName = bookNames[book] ?? book
-  const versePart = rest.length > 0 ? `:${rest.join('-')}` : ''
-  return `${bookName} ${chapter}${versePart}`
 }

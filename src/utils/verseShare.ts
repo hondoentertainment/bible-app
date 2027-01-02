@@ -1,7 +1,8 @@
 import type { Verse } from '../types'
+import { stripVerseNumbers } from './passageContext'
 
 export function formatVerseText(verse: Verse): string {
-  return `"${verse.text}" — ${verse.reference} (NIV)`
+  return `"${stripVerseNumbers(verse.text)}" — ${verse.reference} (NIV)`
 }
 
 export async function copyVerseText(verse: Verse): Promise<void> {

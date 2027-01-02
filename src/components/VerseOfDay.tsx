@@ -13,12 +13,14 @@ export function VerseOfDay({ onExploreTheme }: VerseOfDayProps) {
   const selection = getVerseOfDay()
   const [verse, setVerse] = useState<Verse | null>(null)
   const [loading, setLoading] = useState(true)
-  const [offline, setOffline] = useState(false)
+  // The bundled verse may belong to a different theme than today's pick.
+  const [offlineTopic, setOfflineTopic] = useState<string | null>(null)
+  const topicName = offlineTopic ?? selection.topicName
 
   useEffect(() => {
     let cancelled = false
     setLoading(true)
-    setOffline(false)
+    setOfflineTopic(null)
 
     fetchPassage(selection.verseId)
       .then((v) => {
@@ -28,8 +30,9 @@ export function VerseOfDay({ onExploreTheme }: VerseOfDayProps) {
         if (cancelled) return
         // Never dead-end: fall back to a bundled verse so the hero always
         // shows real Scripture even when the API is unreachable.
-        setVerse(getFallbackVerseOfDay())
-        setOffline(true)
+        const fallback = getFallbackVerseOfDay()
+        setVerse(fallback)
+        setOfflineTopic(fallback.topicName)
       })
       .finally(() => {
         if (!cancelled) setLoading(false)
@@ -51,10 +54,10 @@ export function VerseOfDay({ onExploreTheme }: VerseOfDayProps) {
           Theme:{' '}
           <button
             type="button"
-            onClick={() => onExploreTheme(selection.topicName)}
+            onClick={() => onExploreTheme(topicName)}
             className="font-semibold text-navy underline decoration-gold/50 underline-offset-2 transition hover:text-gold"
           >
-            {selection.topicName}
+            {topicName}
           </button>
         </p>
       </div>
@@ -73,7 +76,7 @@ export function VerseOfDay({ onExploreTheme }: VerseOfDayProps) {
             <div className="mb-4 flex items-start justify-between gap-4">
               <div>
                 <h3 className="font-display text-2xl font-semibold text-navy">{verse.reference}</h3>
-                {offline && (
+                {offlineTopic && (
                   <span className="mt-1 inline-block rounded-full bg-parchment px-2 py-0.5 text-[10px] font-semibold uppercase text-ink-muted">
                     Offline · saved copy
                   </span>
@@ -88,10 +91,10 @@ export function VerseOfDay({ onExploreTheme }: VerseOfDayProps) {
             <div className="mt-5 flex flex-wrap gap-3">
               <button
                 type="button"
-                onClick={() => onExploreTheme(selection.topicName)}
+                onClick={() => onExploreTheme(topicName)}
                 className="touch-manipulation rounded-full border border-navy bg-navy px-4 py-2 text-sm font-semibold text-white transition hover:bg-navy/90 active:scale-95"
               >
-                Explore {selection.topicName} →
+                Explore {topicName} →
               </button>
             </div>
           </>

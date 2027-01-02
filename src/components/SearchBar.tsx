@@ -36,6 +36,7 @@ export function SearchBar({
   const inputId = inputIdProp ?? generatedId
   const inputRef = useRef<HTMLInputElement>(null)
   const [focused, setFocused] = useState(false)
+  const [typing, setTyping] = useState(false)
   const [localRecent, setLocalRecent] = useState<string[]>(() =>
     recentSearches.length ? recentSearches : getRecentSearches(),
   )
@@ -60,6 +61,11 @@ export function SearchBar({
     syncRecent(removeRecentSearch(term))
   }
 
+  function handleType(next: string) {
+    setTyping(true)
+    onChange(next)
+  }
+
   function handleClear() {
     clearRecentSearches()
     syncRecent([])
@@ -70,7 +76,8 @@ export function SearchBar({
     () => (trimmed.length >= 2 ? searchTopics(trimmed).slice(0, 6) : []),
     [trimmed],
   )
-  const showSuggestions = focused && trimmed.length >= 2 && suggestions.length > 0 && !!onRecentSelect
+  // Offered while typing, then out of the way once a search has run.
+  const showSuggestions = typing && focused && trimmed.length >= 2 && suggestions.length > 0 && !!onRecentSelect
   const showPopular =
     focused && !trimmed && localRecent.length === 0 && !!onRecentSelect
   // Recent chips sit below the bar (always visible) — same pattern as Stories/Lyrics.
@@ -82,6 +89,7 @@ export function SearchBar({
         className="relative w-full"
         onSubmit={(event) => {
           event.preventDefault()
+          setTyping(false)
           onSearch()
         }}
       >
@@ -93,7 +101,7 @@ export function SearchBar({
           id={inputId}
           type="search"
           value={value}
-          onChange={(event) => onChange(event.target.value)}
+          onChange={(event) => handleType(event.target.value)}
           placeholder="Search subjects…"
           className="w-full rounded-xl border border-parchment-dark bg-white py-2 pr-20 pl-9 text-base text-ink outline-none transition focus:border-gold focus:ring-2 focus:ring-gold/20"
           autoComplete="off"
@@ -127,6 +135,7 @@ export function SearchBar({
         className="relative w-full"
         onSubmit={(event) => {
           event.preventDefault()
+          setTyping(false)
           onSearch()
         }}
       >
@@ -149,7 +158,7 @@ export function SearchBar({
             id={inputId}
             type="search"
             value={value}
-            onChange={(event) => onChange(event.target.value)}
+            onChange={(event) => handleType(event.target.value)}
             onFocus={() => setFocused(true)}
             onBlur={() => window.setTimeout(() => setFocused(false), 150)}
             placeholder="Search a subject or reference — love, John 3:16…"
@@ -177,13 +186,16 @@ export function SearchBar({
       {showSuggestions && (
         <div className="absolute inset-x-0 top-full z-20 mt-2 rounded-xl border border-parchment-dark bg-white p-2 shadow-lg">
           <p className="px-2 py-1 text-xs font-semibold tracking-wide text-ink-muted uppercase">Subjects</p>
-          <ul className="flex flex-col gap-0.5" role="listbox" aria-label="Subject suggestions">
+          <ul className="flex flex-col gap-0.5" aria-label="Subject suggestions">
             {suggestions.map((topic) => (
-              <li key={topic.id} role="option" aria-selected={false}>
+              <li key={topic.id}>
                 <button
                   type="button"
                   onMouseDown={(e) => e.preventDefault()}
-                  onClick={() => onRecentSelect!(topic.name)}
+                  onClick={() => {
+                    setTyping(false)
+                    onRecentSelect!(topic.name)
+                  }}
                   className="touch-manipulation flex min-h-[44px] w-full min-w-0 items-center gap-2 rounded-lg px-3 text-left text-sm text-navy transition hover:bg-parchment active:scale-[0.99]"
                 >
                   <svg className="h-4 w-4 shrink-0 text-gold/70" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
@@ -207,7 +219,10 @@ export function SearchBar({
                 key={topic.id}
                 type="button"
                 onMouseDown={(e) => e.preventDefault()}
-                onClick={() => onRecentSelect!(topic.name)}
+                onClick={() => {
+                    setTyping(false)
+                    onRecentSelect!(topic.name)
+                  }}
                 className="touch-manipulation rounded-full border border-parchment-dark bg-parchment/40 px-3.5 py-1.5 text-sm text-navy transition hover:border-gold hover:text-gold active:scale-95"
               >
                 {topic.name}
@@ -257,7 +272,7 @@ export function SearchBar({
       )}
 
       {!showRecentChips && (
-        <p className="mt-2 text-center text-xs text-ink-muted/70">
+        <p className="mt-2 text-center text-xs text-ink-muted">
           Press <kbd className="rounded border border-parchment-dark bg-white px-1.5 py-0.5 font-sans text-[10px]">/</kbd> to focus · Try &ldquo;John 3:16&rdquo; or a subject
         </p>
       )}

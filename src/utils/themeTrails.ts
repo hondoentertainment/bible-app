@@ -48,7 +48,9 @@ function pushStory(trail: ThemeTrailItem[], story: MediaComparison, themeName: s
   })
 }
 
-export function getThemeTrail(themeName: string): ThemeTrailItem[] {
+/** `currentStoryId` is left out, so a trail never leads back to the page it is on. */
+export function getThemeTrail(themeName: string, currentStoryId?: string): ThemeTrailItem[] {
+  const stories = getComparisonsByType('all').filter((s) => s.id !== currentStoryId)
   const topic = searchTopics(themeName)[0] ?? getTopicById(themeName.toLowerCase())
   const name = topic?.name ?? themeName
   const trail: ThemeTrailItem[] = []
@@ -56,12 +58,14 @@ export function getThemeTrail(themeName: string): ThemeTrailItem[] {
 
   const boostIds = THEME_STORY_BOOST[key] ?? []
   for (const id of boostIds) {
-    const story = getComparisonsByType('all').find((s) => s.id === id)
+    const story = stories.find((s) => s.id === id)
     if (story) pushStory(trail, story, name)
     if (trail.length >= 2) break
   }
 
-  const searched = searchCuratedComparisons(name).slice(0, 3)
+  const searched = searchCuratedComparisons(name)
+    .filter((s) => s.id !== currentStoryId)
+    .slice(0, 3)
   for (const story of searched) {
     pushStory(trail, story, name)
     if (trail.filter((t) => t.kind === 'story').length >= 3) break
@@ -69,13 +73,15 @@ export function getThemeTrail(themeName: string): ThemeTrailItem[] {
 
   // Prefer diversity of media types when possible
   const typesSeen = new Set(trail.map((t) => {
-    const s = getComparisonsByType('all').find((c) => c.id === t.storyId)
+    const s = stories.find((c) => c.id === t.storyId)
     return s?.type
   }).filter(Boolean) as MediaType[])
   for (const type of ['book', 'movie', 'tv'] as MediaType[]) {
     if (typesSeen.has(type)) continue
-    const match = getComparisonsByType(type).find((s) =>
-      s.parallels.some((p) => p.theme.toLowerCase().includes(key.split(' ')[0] ?? '')),
+    const match = stories.find(
+      (s) =>
+        s.type === type &&
+        s.parallels.some((p) => p.theme.toLowerCase().includes(key.split(' ')[0] ?? '')),
     )
     if (match) {
       pushStory(trail, match, name)
@@ -109,7 +115,7 @@ export function getThemeTrail(themeName: string): ThemeTrailItem[] {
   }
 
   if (trail.length < 3) {
-    const fallbackStories = getComparisonsByType('all')
+    const fallbackStories = stories
       .filter((s) => s.parallels.some((p) => p.theme.toLowerCase().includes(key)))
       .slice(0, 3 - trail.length)
     for (const story of fallbackStories) {

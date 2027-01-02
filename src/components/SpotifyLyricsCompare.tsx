@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useDebouncedValue } from '../hooks/useDebouncedValue'
 import { CompareOptionsPanel } from './CompareOptionsPanel'
+import { MeaningToggle } from './MeaningToggle'
 import { FEATURED_SONGS, LYRICS_COMPARE_STEPS } from '../data/featured-songs'
 import {
   addRecentSong,
@@ -296,6 +297,7 @@ export function SpotifyLyricsCompare({
 
       <div className="mx-auto mb-6 max-w-xl space-y-4">
         <CompareOptionsPanel options={compareOptions} onChange={setCompareOptions} />
+        <MeaningToggle />
 
         <div
           className="flex rounded-xl border border-parchment-dark bg-white p-1"
@@ -363,7 +365,7 @@ export function SpotifyLyricsCompare({
               <button
                 type="submit"
                 disabled={searching || comparing || query.trim().length < MIN_PARTIAL_CHARS}
-                className="touch-manipulation flex min-h-[48px] shrink-0 items-center justify-center gap-2 rounded-xl bg-[#1DB954] px-5 text-sm font-semibold text-white transition hover:bg-[#1ed760] hover:shadow-md disabled:opacity-50 active:scale-95"
+                className="touch-manipulation flex min-h-[48px] shrink-0 items-center justify-center gap-2 rounded-xl bg-[#1a7a3a] px-5 text-sm font-semibold text-white transition hover:bg-[#14632f] hover:shadow-md disabled:opacity-50 active:scale-95"
               >
                 {searching ? (
                   <>
@@ -558,7 +560,7 @@ export function SpotifyLyricsCompare({
               >
                 <CompareStageIcon
                   status={i < compareStage ? 'done' : i === compareStage ? 'active' : 'pending'}
-                  accentClass={i < compareStage ? 'text-[#1DB954]' : 'text-gold'}
+                  accentClass={i < compareStage ? 'text-song' : 'text-gold'}
                 />
                 {label}
               </div>
@@ -593,7 +595,7 @@ function InputModeTab({
       className={`flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-sm font-semibold transition active:scale-[0.98] ${
         active
           ? icon === 'spotify'
-            ? 'bg-[#1DB954] text-white shadow-sm'
+            ? 'bg-[#1a7a3a] text-white shadow-sm'
             : 'bg-navy text-white shadow-sm'
           : 'text-ink-muted hover:text-navy disabled:opacity-40'
       }`}
@@ -638,7 +640,7 @@ function TrackResult({
         <p className="truncate font-semibold text-navy">{track.name}</p>
         <p className="truncate text-sm text-ink-muted">
           {track.artist}
-          {track.album && <span className="text-ink-muted/70"> · {track.album}</span>}
+          {track.album && <span className="text-ink-muted"> · {track.album}</span>}
         </p>
         {track.previewUrl && (
           <audio
@@ -658,7 +660,7 @@ function TrackResult({
             href={track.spotifyUrl}
             target="_blank"
             rel="noreferrer"
-            className="hidden rounded-lg px-2 py-1.5 text-xs font-semibold text-[#1DB954] transition hover:bg-[#1DB954]/10 sm:inline"
+            className="hidden rounded-lg px-2 py-1.5 text-xs font-semibold text-song transition hover:bg-[#1DB954]/10 sm:inline"
           >
             Open
           </a>

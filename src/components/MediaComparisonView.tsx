@@ -262,6 +262,7 @@ export function MediaComparisonView({
 
           {onExploreTheme && onOpenStory && onOpenSong && (
             <ThemeTrail
+              currentStoryId={comparison.id}
               theme={activeTheme ?? themes[0] ?? comparison.parallels[0]?.theme ?? 'Faith'}
               onExploreSubject={onExploreTheme}
               onOpenStory={onOpenStory}

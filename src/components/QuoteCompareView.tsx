@@ -3,6 +3,7 @@ import { CompareOptionsPanel } from './CompareOptionsPanel'
 import { ComparisonJumpNav } from './ComparisonJumpNav'
 import { ComparisonThemeFilter } from './ComparisonThemeFilter'
 import { ComparisonToolbar } from './ComparisonToolbar'
+import { MeaningToggle } from './MeaningToggle'
 import { ScriptureParallelCard } from './ScriptureParallelCard'
 import { compareQuoteToScripture } from '../services/externalMediaCompare'
 import type { QuoteComparisonResult } from '../types/externalMedia'
@@ -157,6 +158,7 @@ export function QuoteCompareView({
           options={compareOptions}
           onChange={(opts) => setCompareOptions({ ...compareOptions, ...opts })}
         />
+        <MeaningToggle />
 
         <label className="block">
           <span className="mb-1.5 block text-sm font-semibold text-navy">Title (optional)</span>
@@ -319,8 +321,9 @@ function QuoteResultView({
       </header>
 
       {onCompareOptionsChange && (
-        <div className="mb-6">
+        <div className="mb-6 space-y-4">
           <CompareOptionsPanel options={compareOptions} onChange={onCompareOptionsChange} />
+          <MeaningToggle onReady={onRecompare} />
         </div>
       )}
 

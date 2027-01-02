@@ -7,6 +7,7 @@ import { useToast } from '../hooks/useToast'
 import { ComparisonJumpNav } from './ComparisonJumpNav'
 import { ComparisonThemeFilter } from './ComparisonThemeFilter'
 import { ComparisonToolbar } from './ComparisonToolbar'
+import { MeaningToggle } from './MeaningToggle'
 import { ScriptureParallelCard } from './ScriptureParallelCard'
 import { ScripturePlaceholder } from './ScripturePlaceholder'
 import { SharePrompt } from './SharePrompt'
@@ -15,12 +16,14 @@ import { trackEvent } from '../utils/analytics'
 interface DynamicMediaComparisonViewProps {
   result: ExternalMediaComparisonResult
   onBack: () => void
+  onRecompare?: () => void
   onExploreTheme?: (topicName: string) => void
 }
 
 export function DynamicMediaComparisonView({
   result,
   onBack,
+  onRecompare,
   onExploreTheme,
 }: DynamicMediaComparisonViewProps) {
   const { showToast } = useToast()
@@ -63,10 +66,10 @@ export function DynamicMediaComparisonView({
   const typeLabel = result.type === 'book' ? 'Book' : result.type === 'tv' ? 'TV' : 'Movie'
   const accentClass =
     result.type === 'book'
-      ? 'border-[#553b08]/40 bg-[#553b08]/10 text-[#553b08]'
+      ? 'border-[#553b08]/40 bg-[#553b08]/10 text-book'
       : result.type === 'tv'
-        ? 'border-[#01b4e4]/40 bg-[#01b4e4]/10 text-[#017a9c]'
-        : 'border-[#00c030]/40 bg-[#00c030]/10 text-[#007a1e]'
+        ? 'border-[#01b4e4]/40 bg-[#01b4e4]/10 text-tv'
+        : 'border-[#00c030]/40 bg-[#00c030]/10 text-movie'
 
   const backNoun = result.type === 'book' ? 'book' : result.type === 'tv' ? 'show' : 'film'
   const emptySynopsis =
@@ -135,6 +138,10 @@ export function DynamicMediaComparisonView({
         )}
       </header>
 
+      <div className="mb-6">
+        <MeaningToggle onReady={onRecompare} />
+      </div>
+
       <div className="sr-only" aria-live="polite" aria-atomic="true">
         {result.descriptionUnavailable
           ? `Limited description for ${result.title}`
@@ -180,7 +187,7 @@ export function DynamicMediaComparisonView({
       ) : !result.descriptionUnavailable ? (
         <div className="rounded-2xl border border-dashed border-parchment-dark bg-white/60 p-10 text-center">
           <p className="text-ink-muted">No strong thematic parallels found.</p>
-          <p className="mt-2 text-sm text-ink-muted/80">
+          <p className="mt-2 text-sm text-ink-muted">
             Try a title with clearer spiritual or moral themes, or browse curated stories below.
           </p>
         </div>

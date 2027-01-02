@@ -4,6 +4,8 @@ import { VerseActions } from './VerseActions'
 import { PassageExpander } from './PassageExpander'
 import { CrossReferences } from './CrossReferences'
 import { VerseAudioButton } from './VerseAudioButton'
+import { NumberedText } from './NumberedText'
+import { isChapterPassage, stripVerseNumbers } from '../utils/passageContext'
 import { recordVerseView } from '../hooks/useReadingHistory'
 
 interface VerseCardProps {
@@ -34,26 +36,30 @@ export function VerseCard({ verse, onFavoriteChange }: VerseCardProps) {
             )}
           </div>
           <div className="flex flex-wrap items-center gap-1.5">
-            <VerseAudioButton text={verse.text} reference={verse.reference} />
+            <VerseAudioButton text={stripVerseNumbers(verse.text)} reference={verse.reference} />
             <VerseActions verse={verse} onFavoriteChange={onFavoriteChange} />
           </div>
         </div>
 
         <div className="verse-pullquote">
           <p className="font-display text-lg leading-[1.75] text-ink sm:text-xl">
-            {verse.text}
+            <NumberedText text={verse.text} />
           </p>
         </div>
 
         {verse.secondaryText && (
           <div className="mt-4 rounded-xl border border-parchment-dark bg-parchment/40 p-4">
             <p className="text-xs font-semibold uppercase text-ink-muted">{verse.secondaryReference ?? 'ESV'}</p>
-            <p className="mt-2 text-sm leading-relaxed text-ink">{verse.secondaryText}</p>
+            <p className="mt-2 text-sm leading-relaxed text-ink">
+              <NumberedText text={verse.secondaryText} />
+            </p>
           </div>
         )}
 
         <div className="mt-5 border-t border-parchment-dark/60 pt-4">
-          <PassageExpander verseId={verse.id} reference={verse.reference} />
+          {!isChapterPassage(verse.id) && (
+            <PassageExpander verseId={verse.id} reference={verse.reference} />
+          )}
           <CrossReferences verseId={verse.id} />
         </div>
 

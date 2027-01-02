@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import type { Verse } from '../types'
 import { fetchChapterContext } from '../services/bibleApi'
+import { getVerseRange } from '../utils/passageContext'
+import { NumberedText } from './NumberedText'
 import { hapticLight } from '../utils/haptics'
 
 interface PassageExpanderProps {
@@ -57,6 +59,7 @@ export function PassageExpander({ verseId, reference, compact = false }: Passage
         type="button"
         onClick={handleToggle}
         disabled={loading}
+        aria-label={`${expanded ? 'Hide passage' : loading ? 'Loading…' : 'Read passage'}: the chapter around ${reference}`}
         aria-expanded={expanded}
         className={`${btnClass} ${
           expanded
@@ -89,7 +92,9 @@ export function PassageExpander({ verseId, reference, compact = false }: Passage
           <p className="mb-2 text-xs font-semibold tracking-wide text-gold uppercase">
             Full chapter · {chapter.reference}
           </p>
-          <p className="text-sm leading-relaxed text-ink whitespace-pre-wrap">{chapter.text}</p>
+          <p className="text-sm leading-relaxed text-ink whitespace-pre-wrap">
+            <NumberedText text={chapter.text} highlight={getVerseRange(verseId)} />
+          </p>
           <p className="mt-3 text-xs text-ink-muted">
             Showing full chapter context for {reference}.
           </p>

@@ -21,7 +21,7 @@ export function ComparisonThemeFilter({
     <section className="mb-6" aria-label={label}>
       <div className="mb-3 flex items-center justify-between gap-2">
         <h3 className="text-sm font-semibold tracking-wide text-ink-muted uppercase">
-          {label} <span className="font-normal normal-case text-ink-muted/80">({themes.length})</span>
+          {label} <span className="font-normal normal-case text-ink-muted">({themes.length})</span>
         </h3>
         {activeTheme && (
           <button

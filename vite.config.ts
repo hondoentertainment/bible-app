@@ -230,7 +230,7 @@ export default defineConfig(({ mode }) => {
       devApiPlugin(env),
       VitePWA({
         registerType: 'autoUpdate',
-        includeAssets: ['favicon.svg', 'pwa-icon.svg', 'pwa-icon-maskable.svg', 'og-image.png'],
+        includeAssets: ['favicon.svg', 'pwa-icon.svg', 'pwa-icon-maskable.svg', 'apple-touch-icon.png'],
         manifest: {
           name: 'Scripture Search — NIV Bible App',
           short_name: 'Scripture',
@@ -240,32 +240,25 @@ export default defineConfig(({ mode }) => {
           display: 'standalone',
           start_url: '/',
           icons: [
-            {
-              src: '/pwa-icon.svg',
-              sizes: '512x512',
-              type: 'image/svg+xml',
-              purpose: 'any',
-            },
-            {
-              src: '/pwa-icon-maskable.svg',
-              sizes: '512x512',
-              type: 'image/svg+xml',
-              purpose: 'maskable',
-            },
+            { src: '/pwa-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+            { src: '/pwa-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+            { src: '/pwa-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+            { src: '/pwa-icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
           ],
         },
         workbox: {
-          globPatterns: ['**/*.{js,css,ico,svg,woff2}'],
+          globPatterns: ['**/*.{html,js,css,ico,svg,woff2}'],
           navigateFallback: '/index.html',
           navigateFallbackDenylist: [/^\/api/],
           runtimeCaching: [
             {
-              urlPattern: ({ request }) => request.mode === 'navigate',
-              handler: 'NetworkFirst',
+              urlPattern: ({ url }) =>
+                url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com',
+              handler: 'StaleWhileRevalidate',
               options: {
-                cacheName: 'pages-cache',
-                networkTimeoutSeconds: 5,
-                expiration: { maxEntries: 8, maxAgeSeconds: 60 * 60 },
+                cacheName: 'fonts-cache',
+                expiration: { maxEntries: 20, maxAgeSeconds: 60 * 60 * 24 * 365 },
+                cacheableResponse: { statuses: [0, 200] },
               },
             },
             {
@@ -273,7 +266,7 @@ export default defineConfig(({ mode }) => {
               handler: 'CacheFirst',
               options: {
                 cacheName: 'bible-api-cache',
-                expiration: { maxEntries: 120, maxAgeSeconds: 60 * 60 * 24 * 7 },
+                expiration: { maxEntries: 400, maxAgeSeconds: 60 * 60 * 24 * 7 },
                 cacheableResponse: { statuses: [0, 200] },
               },
             },

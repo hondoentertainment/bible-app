@@ -16,6 +16,7 @@ import {
   type SavedComparison,
 } from '../hooks/useFavorites'
 import { CompareOptionsPanel } from './CompareOptionsPanel'
+import { MeaningToggle } from './MeaningToggle'
 import { ComparisonJumpNav } from './ComparisonJumpNav'
 import { ComparisonThemeFilter } from './ComparisonThemeFilter'
 import { ComparisonToolbar } from './ComparisonToolbar'
@@ -141,7 +142,7 @@ export function LyricComparisonView({
             <ScripturePlaceholder kind="song" size="lg" className="mx-auto h-28 w-28 sm:mx-0" />
           )}
           <div className="flex-1 text-center sm:text-left">
-            <span className="inline-block rounded-full border border-[#1DB954]/40 bg-[#1DB954]/10 px-3 py-1 text-xs font-semibold text-[#1a7a3a] uppercase">
+            <span className="inline-block rounded-full border border-[#1DB954]/40 bg-[#1DB954]/10 px-3 py-1 text-xs font-semibold text-song uppercase">
               Lyrics ↔ Scripture
             </span>
             <h2 className="mt-2 font-display text-3xl font-bold text-navy">{track.name}</h2>
@@ -152,7 +153,7 @@ export function LyricComparisonView({
                   href={track.spotifyUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-sm font-semibold text-[#1DB954] hover:underline"
+                  className="text-sm font-semibold text-song hover:underline"
                 >
                   Listen on Spotify →
                 </a>
@@ -207,6 +208,10 @@ export function LyricComparisonView({
           NIV text could not be loaded — passage references are shown instead.
         </div>
       )}
+
+      <div className="mb-6">
+        <MeaningToggle onReady={onRecompare} />
+      </div>
 
       {onCompareOptionsChange && (
         <div className="mb-6">
@@ -267,7 +272,7 @@ export function LyricComparisonView({
             </svg>
           </div>
           <p className="text-ink-muted">No strong thematic parallels found in these lyrics.</p>
-          <p className="mt-2 text-sm text-ink-muted/80">
+          <p className="mt-2 text-sm text-ink-muted">
             Try a song with clearer spiritual or emotional themes, or browse by subject instead.
           </p>
           {onExploreTheme && matchedTopics[0] && (

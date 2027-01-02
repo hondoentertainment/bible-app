@@ -1,3 +1,5 @@
+import { BIBLE_CACHE_CONTROL, isAllowedBiblePath } from './lib/bibleProxy.js'
+
 declare const process: { env: Record<string, string | undefined> }
 
 interface VercelRequest {
@@ -23,6 +25,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const pathParam = req.query.path
   const apiPath = typeof pathParam === 'string' ? `/${pathParam}` : '/'
 
+  if (!isAllowedBiblePath(apiPath)) {
+    return res.status(400).json({ error: 'Unsupported Bible API request' })
+  }
+
   const queryIndex = req.url?.indexOf('?') ?? -1
   const rawQuery = queryIndex >= 0 ? req.url!.slice(queryIndex + 1) : ''
   const params = new URLSearchParams(rawQuery)
@@ -38,7 +44,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     })
 
     const body = await response.text()
-    res.status(response.status).setHeader('Content-Type', 'application/json').send(body)
+    res
+      .status(response.status)
+      .setHeader('Content-Type', 'application/json')
+      .setHeader('Cache-Control', response.ok ? BIBLE_CACHE_CONTROL : 'no-store')
+      .send(body)
   } catch {
     res.status(502).json({ error: 'Bible API request failed' })
   }

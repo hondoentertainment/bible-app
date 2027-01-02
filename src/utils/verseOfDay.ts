@@ -12,15 +12,20 @@ export interface VerseOfDaySelection {
   dateKey: string
 }
 
-function dateKeyFor(date: Date = new Date()): string {
-  return date.toISOString().slice(0, 10)
+/** The reader's own calendar day. UTC would switch the verse mid-evening in the Americas. */
+export function dateKeyFor(date: Date = new Date()): string {
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
 }
 
+/** Day of the year, counted in calendar days so daylight saving cannot repeat one. */
 function dayIndex(date: Date = new Date()): number {
-  const start = new Date(date.getFullYear(), 0, 0)
-  const diff = date.getTime() - start.getTime()
   const oneDay = 1000 * 60 * 60 * 24
-  return Math.floor(diff / oneDay)
+  return (
+    (Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) -
+      Date.UTC(date.getFullYear(), 0, 0)) /
+    oneDay
+  )
 }
 
 /** Deterministic daily verse from curated topic pools. */

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useDebouncedValue } from '../hooks/useDebouncedValue'
 import {
   addRecentExternalMedia,
@@ -38,20 +38,23 @@ const BRAND = {
   book: {
     name: 'Goodreads',
     color: '#553b08',
+    textClass: 'text-book',
     placeholder: 'Partial title or author — e.g. Les Mis or Hugo',
     noun: 'books',
     poweredBy: 'Powered by Open Library · links to Goodreads',
   },
   movie: {
     name: 'Letterboxd',
-    color: '#00c030',
+    color: '#007a1e',
+    textClass: 'text-movie',
     placeholder: 'Partial film title — e.g. Shawshank',
     noun: 'films',
     poweredBy: 'Powered by TMDB · links to Letterboxd',
   },
   tv: {
     name: 'TMDB',
-    color: '#01b4e4',
+    color: '#01678a',
+    textClass: 'text-tv',
     placeholder: 'Partial show title — e.g. The Chosen',
     noun: 'TV shows',
     poweredBy: 'Powered by TMDB',
@@ -178,11 +181,14 @@ export function ExternalMediaSearch({ type, onExploreTheme, onSelectCurated }: E
     }
   }, [debouncedQuery, runSearch])
 
+  const repeatComparison = useRef<(() => void) | null>(null)
+
   async function runComparison(
     title: string,
     compareFn: () => Promise<ExternalMediaComparisonResult>,
     recentItem: RecentExternalMedia,
   ) {
+    repeatComparison.current = () => void runComparison(title, compareFn, recentItem)
     setComparing(true)
     setComparingTitle(title)
     setResult(null)
@@ -229,6 +235,7 @@ export function ExternalMediaSearch({ type, onExploreTheme, onSelectCurated }: E
       <DynamicMediaComparisonView
         result={result}
         onBack={() => setResult(null)}
+        onRecompare={() => repeatComparison.current?.()}
         onExploreTheme={onExploreTheme}
       />
     )
@@ -240,8 +247,8 @@ export function ExternalMediaSearch({ type, onExploreTheme, onSelectCurated }: E
     <div className="mb-8 rounded-2xl border border-parchment-dark bg-white p-5 shadow-sm sm:p-6">
       <div className="mb-4 flex items-center gap-3">
         <span
-          className="flex h-9 w-9 items-center justify-center rounded-full"
-          style={{ backgroundColor: `${brand.color}18`, color: brand.color }}
+          className={`flex h-9 w-9 items-center justify-center rounded-full ${brand.textClass}`}
+          style={{ backgroundColor: `${brand.color}18` }}
         >
           <ScripturePlaceholder kind={type} size="xs" />
         </span>
