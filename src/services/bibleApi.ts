@@ -1,10 +1,12 @@
 import { NIV_BIBLE_ID, searchTopics, type Topic } from '../data/topics'
 import { ESV_BIBLE_ID } from '../data/translations'
+import { scoreLinesByMeaning } from '../meaning/meaning'
 import { getReadingSettings } from '../hooks/useReadingSettings'
 import type { BibleSearchResponse, SearchResult, TopicMatch, Verse } from '../types'
 import { getChapterPassageId, stripVerseNumbers } from '../utils/passageContext'
 import { formatPassageId } from '../utils/formatPassage'
 import { looksLikePassageReference, parsePassageReference } from '../utils/passageLookup'
+import { rankTopics } from './themeRanking'
 
 const API_BASE = '/api/bible'
 const verseCache = new Map<string, Verse>()
@@ -220,6 +222,18 @@ export async function searchByReference(reference: string): Promise<SearchResult
   }
 }
 
+/** Themes for a search. A phrase or sentence is also read for its meaning when that is on. */
+async function findTopics(query: string): Promise<Topic[]> {
+  const byWords = searchTopics(query)
+  if (query.split(/\s+/).length < 3) return byWords
+  const meaning = await scoreLinesByMeaning([query])
+  if (!meaning) return byWords
+  const closest = rankTopics(query, [query], meaning)
+    .slice(0, 4)
+    .map(({ topic }) => topic)
+  return [...new Set([...closest, ...byWords])]
+}
+
 export async function searchBySubject(query: string): Promise<SearchResult> {
   const trimmed = query.trim()
   if (!trimmed) {
@@ -230,7 +244,7 @@ export async function searchBySubject(query: string): Promise<SearchResult> {
     return searchByReference(trimmed)
   }
 
-  const matchedTopics = searchTopics(trimmed)
+  const matchedTopics = await findTopics(trimmed)
   const topicVerseIds = uniqueIds(matchedTopics.flatMap((topic) => topic.verseIds))
 
   let apiVerses: Verse[] = []

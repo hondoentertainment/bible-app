@@ -2,6 +2,12 @@
 
 All notable changes to Scripture Search are documented here.
 
+## [1.6.0] - 2027-01-02
+
+### Added
+- Match by meaning, an optional switch in quotes, lyrics, books, films, TV and phrase searches. It finds themes a text never names. It downloads about 20 MB once, then runs on the reader's device, including offline
+- Accuracy check on 45 held-out sentences, run with the unit tests
+
 ## [1.5.0] - 2026-12-28
 
 ### Fixed

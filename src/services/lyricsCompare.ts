@@ -1,3 +1,4 @@
+import { scoreLinesByMeaning } from '../meaning/meaning'
 import { extractCompareLines } from './textCompare'
 import { attachVerses, findThemeParallels, toTopicMatches } from './themeParallels'
 import type { SpotifyTrackResult } from '../types/lyrics'
@@ -88,11 +89,12 @@ export async function compareLyricsToScripture(
 
   const lines = extractCompareLines(lyrics, 'song')
 
-  const { parallels, topics } = findThemeParallels(lyrics, lines, {
-    maxParallels,
-    versesPerParallel,
-    maxTopics,
-  })
+  const { parallels, topics } = findThemeParallels(
+    lyrics,
+    lines,
+    { maxParallels, versesPerParallel, maxTopics },
+    await scoreLinesByMeaning(lines),
+  )
 
   const loaded = await attachVerses(
     parallels.map(({ id, topic, line, connection, verseIds }) => ({

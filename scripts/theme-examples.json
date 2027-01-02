@@ -1,0 +1,488 @@
+{
+  "love": [
+    "I would give up everything for you",
+    "Caring for someone more than yourself",
+    "My heart belongs to you and always will",
+    "All you need is love",
+    "She loved him with all her heart"
+  ],
+  "faith": [
+    "I can't see where this leads but I believe anyway",
+    "Stepping forward without any proof",
+    "Believing in something you cannot see"
+  ],
+  "hope": [
+    "Better days are coming",
+    "The night is long but morning will come",
+    "Don't give up, things can still turn around",
+    "There's a light at the end of the tunnel",
+    "Tomorrow is another day",
+    "The dawn always follows the darkest night"
+  ],
+  "peace": [
+    "Everything inside me has gone quiet and still",
+    "I feel calm in the middle of the storm",
+    "Let the noise fade and be still"
+  ],
+  "forgiveness": [
+    "I let go of what you did to me",
+    "I'm sorry for how I hurt you, please take me back",
+    "I won't hold this grudge any longer"
+  ],
+  "anxiety": [
+    "My mind races and I can't sleep for worrying",
+    "What if everything goes wrong tomorrow",
+    "I feel overwhelmed and on edge",
+    "My hands are shaking and I can't breathe",
+    "I'm so nervous about what might happen"
+  ],
+  "strength": [
+    "I'm worn down but I will not break",
+    "I get knocked down and get back up again",
+    "Finding the power to carry on when you have nothing left",
+    "Standing tall against everything life throws at you",
+    "What doesn't kill me makes me stronger"
+  ],
+  "wisdom": [
+    "Think carefully before you speak",
+    "Learning from a lifetime of mistakes",
+    "Knowing what really matters and choosing well",
+    "Things are not always what they seem",
+    "An old saying passed down by the wise"
+  ],
+  "prayer": [
+    "I fell to my knees and asked for help",
+    "Talking to God in the dark",
+    "Lord, hear me when I call"
+  ],
+  "salvation": [
+    "I was lost and somebody came to find me",
+    "Pulled back from the edge of ruin",
+    "He rescued my soul"
+  ],
+  "grace": [
+    "I got a second chance I didn't earn",
+    "They gave me kindness I never deserved",
+    "Accepted in spite of everything I've done"
+  ],
+  "joy": [
+    "I can't stop smiling and want to dance",
+    "Laughing and celebrating with all my heart",
+    "The happiest day I have ever known",
+    "Singing and dancing all night long with friends",
+    "What a wonderful feeling"
+  ],
+  "patience": [
+    "Good things take time",
+    "Keep waiting, the moment will come",
+    "Slow and steady, don't rush it",
+    "It takes a long time but it will happen in the end",
+    "Years of steady effort, one step at a time"
+  ],
+  "healing": [
+    "The wound is finally closing",
+    "Broken pieces being put back together",
+    "I was sick and now I'm getting well"
+  ],
+  "marriage": [
+    "I promise to stay by your side till we are old",
+    "Growing old together as husband and wife",
+    "The vows we made on our wedding day"
+  ],
+  "parenting": [
+    "Watching my little girl grow up",
+    "Everything a mother does for her baby",
+    "A father teaching his boy",
+    "Holding my newborn son for the first time",
+    "I want to be a better dad to my kids"
+  ],
+  "money": [
+    "He had all the riches in the world and still felt empty",
+    "Greed for more cash and possessions",
+    "Giving away what you have to those in need",
+    "I don't have enough money to pay the bills",
+    "Gold and treasure can't buy happiness"
+  ],
+  "work": [
+    "Up before dawn and toiling all day long",
+    "Taking pride in a job done well",
+    "Earning a living with your own hands",
+    "Working hard at the factory to feed my family",
+    "Building something with my own hands over many years"
+  ],
+  "anger": [
+    "I was furious and wanted to scream",
+    "Rage burning inside me",
+    "Losing your temper and saying things you regret",
+    "He slammed the door and shouted at everyone",
+    "I want revenge for what they did"
+  ],
+  "grief": [
+    "I miss you every day since you died",
+    "There's an empty chair at the table now",
+    "Crying at the graveside of someone you loved",
+    "I still keep your things just the way you left them",
+    "Mourning a friend who is gone forever",
+    "Your side of the bed is cold"
+  ],
+  "loneliness": [
+    "Nobody calls and the house is empty",
+    "I have no one to talk to",
+    "Surrounded by people but still by myself",
+    "I'm all alone tonight",
+    "Is there anyone who cares about me"
+  ],
+  "temptation": [
+    "I know I shouldn't but I want it so badly",
+    "Being lured into something that will destroy you",
+    "One more drink won't hurt",
+    "I keep going back to what hurts me",
+    "Addicted and unable to stop"
+  ],
+  "humility": [
+    "I'm nobody special, don't praise me",
+    "Admitting you were wrong",
+    "The greatest people never boast",
+    "A king who serves his own people",
+    "Even the small and ordinary matter"
+  ],
+  "kindness": [
+    "She stopped to help a stranger in the rain",
+    "Small gentle acts change a person's day",
+    "Be tender with people, everyone is struggling"
+  ],
+  "justice": [
+    "The powerful get away with it while the weak suffer",
+    "We march until everyone is treated equally",
+    "Stand up for people who have no voice",
+    "The law should treat rich and poor alike",
+    "They took what was ours and nobody was punished"
+  ],
+  "guidance": [
+    "I don't know which way to turn",
+    "Show me which road to take",
+    "Lost and looking for someone to lead the way"
+  ],
+  "thanksgiving": [
+    "I'm so grateful for everything I have",
+    "Counting the good things in my life",
+    "Thank you for all you have given me"
+  ],
+  "identity": [
+    "I don't know who I am anymore",
+    "Trying to find out who I really am",
+    "You are enough just as you are"
+  ],
+  "trust": [
+    "I put my life in your hands",
+    "I'll lean on you when I can't stand",
+    "Let go and let someone else take the wheel"
+  ],
+  "courage": [
+    "Terrified, but I did it anyway",
+    "Standing up when everyone else sat down",
+    "Charging into danger for others",
+    "Brave soldiers refusing to surrender",
+    "Be brave and face your fears"
+  ],
+  "contentment": [
+    "I have all I need and want nothing more",
+    "The simple life is enough for me",
+    "Happy with little"
+  ],
+  "community": [
+    "We look after each other around here",
+    "A whole village gathering around one family",
+    "None of us can do this on our own"
+  ],
+  "rest": [
+    "I'm exhausted and need to lay my burden down",
+    "Stop, lie down and sleep for a while",
+    "Taking a break from endless work"
+  ],
+  "suffering": [
+    "The pain never stops",
+    "Enduring torment day after day",
+    "Why do bad things happen to good people"
+  ],
+  "comfort": [
+    "Hold me while I cry",
+    "I'll be right here beside you through the worst of it",
+    "Wiping away someone's tears",
+    "I'll hold you when you cry",
+    "Don't be afraid, I'm with you"
+  ],
+  "truth": [
+    "Stop lying to me and be honest",
+    "Facing the facts even when they hurt",
+    "They deceived everyone for years",
+    "He betrayed us with his lies",
+    "The truth will come out"
+  ],
+  "creation": [
+    "The stars and mountains take my breath away",
+    "Oceans, forests and skies full of wonder",
+    "The beauty of the natural world at dawn",
+    "Looking up at the night sky full of stars",
+    "The sea, the birds and the wild flowers"
+  ],
+  "heaven": [
+    "One day we'll meet again on the other side",
+    "A place beyond the sky with no more tears",
+    "When I die I'm going somewhere beautiful"
+  ],
+  "resurrection": [
+    "He came back from the dead",
+    "What was dead is alive again",
+    "Rising out of the grave"
+  ],
+  "redemption": [
+    "A bad man trying to make up for his past",
+    "It's never too late to become a better person",
+    "Paying the price to set someone free",
+    "I want to make things right again",
+    "He gave his life to save theirs"
+  ],
+  "self-control": [
+    "Hold your tongue and master your impulses",
+    "Resisting the urge and staying disciplined",
+    "Conquering yourself before conquering others"
+  ],
+  "faithfulness": [
+    "I will never leave you no matter what",
+    "Staying loyal to the end",
+    "Keeping my word through all the years",
+    "You can count on me, I'll be there",
+    "He kept his promise"
+  ],
+  "goodness": [
+    "Do the right thing even when nobody is watching",
+    "There are still decent people in the world",
+    "Choosing good over evil"
+  ],
+  "service": [
+    "Giving your life to help others",
+    "Ask what you can do for other people",
+    "Washing someone else's feet"
+  ],
+  "leadership": [
+    "A captain is responsible for the whole crew",
+    "People follow those who go first",
+    "Carrying the burden of command"
+  ],
+  "friendship": [
+    "You've got a pal who will always be there",
+    "Brothers who would do anything for each other",
+    "We stick together through thick and thin",
+    "My best friend since childhood",
+    "A friend who stands by you when others leave"
+  ],
+  "hospitality": [
+    "Come in, sit down and eat with us",
+    "There's always room for one more at our table",
+    "Opening your home to travelers",
+    "Setting an extra plate for a stranger",
+    "Welcoming a guest into our home"
+  ],
+  "encouragement": [
+    "You can do it, I believe in you",
+    "Keep going, you're doing great",
+    "Lifting someone up when they're down"
+  ],
+  "unity": [
+    "We stand as one people",
+    "Putting aside our differences to come together",
+    "Divided we fall"
+  ],
+  "doubt": [
+    "I'm not sure I believe any of it anymore",
+    "Is anybody up there listening",
+    "Questioning everything I was taught",
+    "I prayed and heard nothing back",
+    "Why should I believe any of this"
+  ],
+  "fear": [
+    "Something in the dark is coming for me",
+    "I'm frozen with terror",
+    "Running scared from monsters",
+    "I heard footsteps behind me and my blood ran cold",
+    "I was so scared I couldn't move"
+  ],
+  "shame": [
+    "I can't look anyone in the eye after what I did",
+    "I hate myself and want to hide",
+    "Everyone knows my dirty secret"
+  ],
+  "spiritual-warfare": [
+    "The devil is after my soul",
+    "A battle between good and evil inside me",
+    "Fighting off the darkness"
+  ],
+  "protection": [
+    "I'll keep you safe from harm",
+    "A shelter from the storm",
+    "Standing guard over the ones I love"
+  ],
+  "calling": [
+    "I was born to do this",
+    "Finding the reason you were put on this earth",
+    "There's something more I'm meant to be",
+    "You were made for a purpose",
+    "The work I was meant to do with my life"
+  ],
+  "provision": [
+    "There was just enough food to get through the day",
+    "Somehow we always had what we needed",
+    "Going hungry and being fed",
+    "No food in the kitchen and the bills are due",
+    "We had barely enough to eat"
+  ],
+  "reconciliation": [
+    "We hadn't spoken for years and then we embraced",
+    "Coming home to the family I walked away from",
+    "Mending a broken relationship"
+  ],
+  "repentance": [
+    "I have to change my ways",
+    "I regret the wrong I've done and want to start over",
+    "Turning my life around"
+  ],
+  "judgment": [
+    "One day you will answer for what you've done",
+    "Everyone pays for their crimes in the end",
+    "The day of reckoning is near"
+  ],
+  "transformation": [
+    "I'm not the person I used to be",
+    "Leaving my old self behind and becoming new",
+    "People really can change",
+    "Everything in my life changed that day",
+    "He became a different man"
+  ],
+  "freedom": [
+    "Break these chains and let me fly",
+    "No one can lock me up or own me",
+    "Finally out from behind the prison walls",
+    "I escaped and ran free",
+    "Nobody tells me what to do anymore"
+  ],
+  "victory": [
+    "We fought to the end and we won",
+    "Nothing can defeat us now",
+    "Triumph after a long struggle"
+  ],
+  "glory": [
+    "Majestic splendor too bright to look at",
+    "Praise and honor forever",
+    "Shining with radiant majesty"
+  ],
+  "light": [
+    "A candle burning in the darkness",
+    "The sun breaks through the clouds",
+    "Shining a lamp on the path ahead"
+  ],
+  "angels": [
+    "Someone with wings is watching over me",
+    "A heavenly messenger appeared",
+    "Guardians sent from above"
+  ],
+  "obedience": [
+    "I did what I was told even though it was hard",
+    "Not my way but yours"
+  ],
+  "mercy": [
+    "They could have punished me but let me go free",
+    "Showing compassion to someone who doesn't deserve it"
+  ],
+  "worship": [
+    "Singing hallelujah with my hands raised",
+    "Bowing down in awe and reverence"
+  ],
+  "holiness": [
+    "Living a pure and clean life set apart",
+    "Keeping my heart pure in a filthy world"
+  ],
+  "evangelism": [
+    "Go and tell everyone the good news",
+    "I have to share this story with the whole world"
+  ],
+  "jesus": [
+    "The carpenter from Nazareth who died on a cross",
+    "Jesus Christ the son of God"
+  ],
+  "holy-spirit": [
+    "The Spirit moving like wind through the room",
+    "The Holy Ghost came upon them like fire"
+  ],
+  "scripture": [
+    "Reading the old Bible every night",
+    "The words of the holy book guide my steps"
+  ],
+  "eternal-life": [
+    "Living forever beyond the grave",
+    "Death is not the end"
+  ],
+  "blessing": [
+    "May good things follow you wherever you go",
+    "We have been blessed beyond measure"
+  ],
+  "gentleness": [
+    "Speak softly and treat them with a light touch",
+    "A soft answer instead of a harsh word"
+  ],
+  "discipline": [
+    "He was hard on me because he wanted me to grow",
+    "Training every day even when it hurts"
+  ],
+  "deliverance": [
+    "Somebody get me out of here",
+    "We escaped just in time"
+  ],
+  "fasting": [
+    "Giving up food for forty days to seek God"
+  ],
+  "meditation": [
+    "Sitting in silence, turning the thought over in my mind"
+  ],
+  "baptism": [
+    "I went down in the water and came up new"
+  ],
+  "communion": [
+    "Breaking bread and sharing the cup of wine"
+  ],
+  "second-coming": [
+    "The King is coming back again in the clouds"
+  ],
+  "sanctification": [
+    "Little by little being made clean and holy"
+  ],
+  "adoption": [
+    "They took in an orphan and called him their own son",
+    "Chosen to be part of a new family"
+  ],
+  "inheritance": [
+    "What my father left to me",
+    "An heir to the kingdom"
+  ],
+  "promises": [
+    "You gave me your word and I am holding on to it",
+    "He said he would and he did"
+  ],
+  "covenant": [
+    "A sacred oath between us that can never be undone"
+  ],
+  "discipleship": [
+    "Leave everything and follow me",
+    "A student learning from his master"
+  ],
+  "spiritual-gifts": [
+    "Everyone has a talent they should use for others"
+  ],
+  "fear-of-god": [
+    "Trembling before the power of the Almighty"
+  ],
+  "sovereignty": [
+    "Someone greater than us is in control of it all",
+    "It was all part of a bigger plan"
+  ]
+}

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useDebouncedValue } from '../hooks/useDebouncedValue'
 import { CompareOptionsPanel } from './CompareOptionsPanel'
+import { MeaningToggle } from './MeaningToggle'
 import { FEATURED_SONGS, LYRICS_COMPARE_STEPS } from '../data/featured-songs'
 import {
   addRecentSong,
@@ -296,6 +297,7 @@ export function SpotifyLyricsCompare({
 
       <div className="mx-auto mb-6 max-w-xl space-y-4">
         <CompareOptionsPanel options={compareOptions} onChange={setCompareOptions} />
+        <MeaningToggle />
 
         <div
           className="flex rounded-xl border border-parchment-dark bg-white p-1"

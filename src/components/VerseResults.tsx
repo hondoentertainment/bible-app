@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react'
 import type { TopicMatch, Verse } from '../types'
-import { isNewTestament, isOldTestament } from '../utils/passageLookup'
+import { isNewTestament, isOldTestament, looksLikePassageReference } from '../utils/passageLookup'
 import { hapticLight } from '../utils/haptics'
 import { copyVersesResult, shareVersesResult } from '../utils/verseShare'
 import { useToast } from '../hooks/useToast'
+import { MeaningToggle } from './MeaningToggle'
 import { VerseCard } from './VerseCard'
 import { HorizontalChipRow } from './HorizontalChipRow'
 import { formatPassageId } from '../utils/formatPassage'
@@ -69,6 +70,8 @@ export function VerseResults({
     ...new Set([...unavailableIds, ...matchedTopics.flatMap((topic) => topic.verseIds)]),
   ].slice(0, 24)
 
+  const isPhrase = query.trim().split(/\s+/).length >= 3 && !looksLikePassageReference(query)
+
   async function handleCopyAll() {
     await copyVersesResult(query, verses)
     hapticLight()
@@ -128,6 +131,8 @@ export function VerseResults({
             ? `No verses found for ${query}`
             : ''}
       </div>
+
+      {isPhrase && <MeaningToggle onReady={onRetry} hideWhenOn />}
 
       {matchedTopics.length > 0 && (
         <section className="animate-fade-in-up" aria-label="Matched topics">

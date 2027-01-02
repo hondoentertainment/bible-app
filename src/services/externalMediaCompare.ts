@@ -1,3 +1,4 @@
+import { scoreLinesByMeaning } from '../meaning/meaning'
 import { extractCompareLines } from './textCompare'
 import { attachVerses, findThemeParallels, toTopicMatches } from './themeParallels'
 import type {
@@ -26,12 +27,18 @@ async function compareTextToScripture(
     ...options,
   }
 
-  const { parallels, topics } = findThemeParallels(text, extractCompareLines(text, kind), {
-    maxParallels: maxParallels!,
-    versesPerParallel: versesPerParallel!,
-    maxTopics: maxTopics!,
-    allowSharedLine: kind === 'generic',
-  })
+  const lines = extractCompareLines(text, kind)
+  const { parallels, topics } = findThemeParallels(
+    text,
+    lines,
+    {
+      maxParallels: maxParallels!,
+      versesPerParallel: versesPerParallel!,
+      maxTopics: maxTopics!,
+      allowSharedLine: kind === 'generic',
+    },
+    await scoreLinesByMeaning(lines),
+  )
 
   const loaded = await attachVerses(
     parallels.map(({ id, topic, line, connection, verseIds }) => ({

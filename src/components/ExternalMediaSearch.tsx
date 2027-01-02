@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useDebouncedValue } from '../hooks/useDebouncedValue'
 import {
   addRecentExternalMedia,
@@ -181,11 +181,14 @@ export function ExternalMediaSearch({ type, onExploreTheme, onSelectCurated }: E
     }
   }, [debouncedQuery, runSearch])
 
+  const repeatComparison = useRef<(() => void) | null>(null)
+
   async function runComparison(
     title: string,
     compareFn: () => Promise<ExternalMediaComparisonResult>,
     recentItem: RecentExternalMedia,
   ) {
+    repeatComparison.current = () => void runComparison(title, compareFn, recentItem)
     setComparing(true)
     setComparingTitle(title)
     setResult(null)
@@ -232,6 +235,7 @@ export function ExternalMediaSearch({ type, onExploreTheme, onSelectCurated }: E
       <DynamicMediaComparisonView
         result={result}
         onBack={() => setResult(null)}
+        onRecompare={() => repeatComparison.current?.()}
         onExploreTheme={onExploreTheme}
       />
     )

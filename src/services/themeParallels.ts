@@ -1,7 +1,8 @@
-import { TOPICS, type Topic } from '../data/topics'
+import type { Topic } from '../data/topics'
 import type { TopicMatch, Verse } from '../types'
-import { matchTheme, rankThemes } from '../utils/themeMatch'
+import { matchTheme } from '../utils/themeMatch'
 import { fetchPassageMap } from './bibleApi'
+import { MEANING_THRESHOLD, rankTopics, WORD_BONUS, type LineScores } from './themeRanking'
 
 export interface ThemeParallel {
   id: string
@@ -30,6 +31,7 @@ export function toTopicMatches(topics: Topic[]): TopicMatch[] {
 }
 
 function explain(topic: Topic, words: string[]): string {
+  if (words.length === 0) return `${topic.description}. Close in meaning to this line.`
   const quoted = words.slice(0, 3).map((w) => `“${w}”`)
   const list =
     quoted.length > 1 ? `${quoted.slice(0, -1).join(', ')} and ${quoted.at(-1)}` : quoted[0]
@@ -44,35 +46,37 @@ export function findThemeParallels(
   text: string,
   lines: string[],
   { maxParallels, versesPerParallel, maxTopics, allowSharedLine = false }: ThemeParallelOptions,
+  meaning: LineScores | null = null,
 ): { parallels: ThemeParallel[]; topics: Topic[] } {
   const parallels: ThemeParallel[] = []
   const usedLines = new Set<string>()
   const usedStems = new Set<string>()
   const topics: Topic[] = []
 
-  for (const { theme: topic, match } of rankThemes(text, TOPICS)) {
+  for (const { topic, stems, byMeaning } of rankTopics(text, lines, meaning)) {
     if (topics.length >= maxTopics || parallels.length >= maxParallels) break
     // Neighbouring topics share keywords; skip one that adds nothing new.
-    if (match.stems.every((s) => usedStems.has(s))) continue
+    if (!byMeaning && stems.every((s) => usedStems.has(s))) continue
 
-    const best = lines
-      .filter((line) => allowSharedLine || !usedLines.has(line))
-      .map((line) => ({ line, match: matchTheme(line, topic) }))
-      .filter((candidate) => candidate.match.score > 0)
-      .reduce<{ line: string; match: typeof match } | null>(
-        (top, candidate) => (!top || candidate.match.score > top.match.score ? candidate : top),
-        null,
-      )
+    let best: { line: string; words: string[]; score: number } | null = null
+    for (const line of lines) {
+      if (!allowSharedLine && usedLines.has(line)) continue
+      const match = matchTheme(line, topic)
+      const closeness = meaning?.get(line)?.[topic.id] ?? 0
+      if (match.score === 0 && closeness < MEANING_THRESHOLD) continue
+      const score = closeness + WORD_BONUS * match.score
+      if (!best || score > best.score) best = { line, words: match.words, score }
+    }
     if (!best) continue
 
     topics.push(topic)
     usedLines.add(best.line)
-    match.stems.forEach((s) => usedStems.add(s))
+    stems.forEach((s) => usedStems.add(s))
     parallels.push({
       id: `${topic.id}-${parallels.length}`,
       topic,
       line: best.line,
-      connection: explain(topic, best.match.words),
+      connection: explain(topic, best.words),
       verseIds: topic.verseIds.slice(0, versesPerParallel),
     })
   }

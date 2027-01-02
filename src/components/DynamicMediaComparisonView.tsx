@@ -7,6 +7,7 @@ import { useToast } from '../hooks/useToast'
 import { ComparisonJumpNav } from './ComparisonJumpNav'
 import { ComparisonThemeFilter } from './ComparisonThemeFilter'
 import { ComparisonToolbar } from './ComparisonToolbar'
+import { MeaningToggle } from './MeaningToggle'
 import { ScriptureParallelCard } from './ScriptureParallelCard'
 import { ScripturePlaceholder } from './ScripturePlaceholder'
 import { SharePrompt } from './SharePrompt'
@@ -15,12 +16,14 @@ import { trackEvent } from '../utils/analytics'
 interface DynamicMediaComparisonViewProps {
   result: ExternalMediaComparisonResult
   onBack: () => void
+  onRecompare?: () => void
   onExploreTheme?: (topicName: string) => void
 }
 
 export function DynamicMediaComparisonView({
   result,
   onBack,
+  onRecompare,
   onExploreTheme,
 }: DynamicMediaComparisonViewProps) {
   const { showToast } = useToast()
@@ -134,6 +137,10 @@ export function DynamicMediaComparisonView({
           </div>
         )}
       </header>
+
+      <div className="mb-6">
+        <MeaningToggle onReady={onRecompare} />
+      </div>
 
       <div className="sr-only" aria-live="polite" aria-atomic="true">
         {result.descriptionUnavailable

@@ -77,6 +77,19 @@ See [CHANGELOG.md](./CHANGELOG.md) for release notes.
 | `npm run test:e2e` | Playwright smoke (builds + preview) |
 | `npm run preview` | Preview production build |
 
+## Matching by meaning
+
+Comparisons match on words by default. Readers can switch on matching by meaning, which runs a small
+language model (all-MiniLM-L6-v2, Apache 2.0) in a web worker, with no server or per-use cost.
+
+- `public/meaning/v1/`: the model, its vocabulary and the theme vectors
+- `scripts/theme-examples.json`: example lines for each theme. After editing it, run `npm run build:themes`
+- `scripts/meaning-eval.json`: test sentences. `tuning` may guide changes; `heldOut` must not
+- If a file in `v1` changes, use a new folder and cache name so returning readers get it
+
+On the 30 held-out quotes, a fitting theme comes first for 13 (word matching: 1) and is in the top three
+for 17. The quotes and their labels were written for this project, so treat the figures as a guide.
+
 ## License note
 
 NIV and ESV text are copyrighted and accessed through API.Bible under their terms. This app does not bundle Bible text locally.

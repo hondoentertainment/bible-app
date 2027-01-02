@@ -16,6 +16,7 @@ import {
   type SavedComparison,
 } from '../hooks/useFavorites'
 import { CompareOptionsPanel } from './CompareOptionsPanel'
+import { MeaningToggle } from './MeaningToggle'
 import { ComparisonJumpNav } from './ComparisonJumpNav'
 import { ComparisonThemeFilter } from './ComparisonThemeFilter'
 import { ComparisonToolbar } from './ComparisonToolbar'
@@ -207,6 +208,10 @@ export function LyricComparisonView({
           NIV text could not be loaded — passage references are shown instead.
         </div>
       )}
+
+      <div className="mb-6">
+        <MeaningToggle onReady={onRecompare} />
+      </div>
 
       {onCompareOptionsChange && (
         <div className="mb-6">
